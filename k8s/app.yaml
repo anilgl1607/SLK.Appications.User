@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: slk-user-api
-          image: slk-user-api:v1.0.1
+          image: slk-user-api:latest
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080

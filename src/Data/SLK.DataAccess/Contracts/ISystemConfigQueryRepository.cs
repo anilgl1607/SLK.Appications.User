@@ -10,3 +10,4 @@ namespace SLK.DataAccess.Repositories.Contracts
         Task<SystemConfigDto?> GetSystemConfigByIdAsync(long id, CancellationToken cancellationToken = default);
     }
 }
+

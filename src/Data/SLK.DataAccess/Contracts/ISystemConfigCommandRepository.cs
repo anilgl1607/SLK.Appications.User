@@ -10,3 +10,4 @@ namespace SLK.DataAccess.Contracts
         Task<SystemConfigDto> UpdateSystemConfigAsync(SystemConfigDto systemConfigDto, CancellationToken cancellationToken);
     }
 }
+

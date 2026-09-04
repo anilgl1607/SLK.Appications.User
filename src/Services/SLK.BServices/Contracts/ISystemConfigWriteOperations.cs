@@ -10,3 +10,4 @@ namespace SLK.BServices.Contracts
         Task<SystemConfigModel> UpdateSystemConfigAsync(SystemConfigModel systemConfigModel, CancellationToken cancellationToken);
     }
 }
+

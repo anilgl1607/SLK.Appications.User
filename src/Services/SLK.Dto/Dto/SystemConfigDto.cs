@@ -12,3 +12,4 @@ namespace SLK.Dto
         public string? Prefix4 { get; set; }
     }
 }
+
