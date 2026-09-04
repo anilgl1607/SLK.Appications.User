@@ -35,7 +35,7 @@ jobs:
           dotnet nuget add source "https://nuget.pkg.github.com/anilgl1607/index.json" \
             --name "github" \
             --username "${{ github.actor }}" \
-            --password ${{ secrets.PACKAGE_TOKEN }} \
+            --password "${{ secrets.PACKAGE_TOKEN }}" \
             --store-password-in-clear-text;
 
       - name: Restore dependencies
@@ -87,7 +87,7 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           build-args: |
-            GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }}
+            GITHUB_TOKEN=${{ secrets.PACKAGE_TOKEN }}
             BUILD_CONFIGURATION=Release
           cache-from: type=gha
           cache-to: type=gha,mode=max
