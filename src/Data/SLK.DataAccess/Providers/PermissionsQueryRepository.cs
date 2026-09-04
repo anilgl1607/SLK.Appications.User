@@ -71,7 +71,7 @@ namespace SLK.DataAccess.Repositories.Providers
 
             var rawPermissions = await ctx.Permissions
                 .AsNoTracking()
-                .Where(p => !p.IsDeleted && allowedPermissionIds.Contains(p.Id) && p.PermissionType != EfCore.Entities.PermissionTypes.Action)
+                .Where(p => !p.IsDeleted && allowedPermissionIds.Contains(p.Id))
                 .OrderBy(p => p.Order)
                 .ToListAsync(cancellationToken);
 
