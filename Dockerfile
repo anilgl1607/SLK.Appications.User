@@ -28,11 +28,11 @@ COPY ["src/Services/SLK.Dto/SLK.Dto.csproj", "src/Services/SLK.Dto/"]
 COPY ["src/Models/SLK.Models/SLK.Models.csproj", "src/Models/SLK.Models/"]
 
 # Configure GitHub Packages source if GITHUB_TOKEN is supplied
-RUN if [ -n "$PACKAGE_TOKEN" ]; then \
+RUN if [ -n "$GITHUB_TOKEN" ]; then \
         dotnet nuget add source "https://nuget.pkg.github.com/anilgl1607/index.json" \
             --name "github" \
             --username "anilgl1607" \
-            --password "$PACKAGE_TOKEN" \
+            --password "$GITHUB_TOKEN" \
             --store-password-in-clear-text; \
     fi
 
