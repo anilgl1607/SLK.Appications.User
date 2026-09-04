@@ -125,7 +125,7 @@ jobs:
           if [ -f "$HOME/.kube/config" ]; then
             if kubectl cluster-info &> /dev/null; then
               kubectl apply -f k8s/configmap.yaml
-              kubectl apply -f k8s/secret-template.yaml
+              kubectl apply -f k8s/secrets.yaml
             else
               echo "::warning ::Kubernetes cluster is unreachable (kubeconfig may be pointing to localhost). Skipping manifest apply."
             fi
@@ -138,8 +138,8 @@ jobs:
               IMAGE="${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:sha-${{ github.sha }}"
               IMAGE_LOWER=$(echo "$IMAGE" | tr '[:upper:]' '[:lower:]')
               
-              kubectl apply -f k8s/service.yaml
-              kubectl apply -f k8s/deployment.yaml
+              kubectl apply -f k8s/postgres.yaml
+              kubectl apply -f k8s/app.yaml
               kubectl set image deployment/slk-user-api slk-user-api=$IMAGE_LOWER -n school-mngmnt-app --record || true
               kubectl rollout status deployment/slk-user-api -n school-mngmnt-app --timeout=180s
             else
