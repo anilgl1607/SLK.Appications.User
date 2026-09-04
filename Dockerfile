@@ -32,7 +32,7 @@ RUN if [ -n "$PACKAGE_TOKEN" ]; then \
         dotnet nuget add source "https://nuget.pkg.github.com/anilgl1607/index.json" \
             --name "github" \
             --username "anilgl1607" \
-            --password "$PACKAGE_TOKEN" \
+            --api-key ${{ secrets.PACKAGE_TOKEN }} \
             --store-password-in-clear-text; \
     fi
 
