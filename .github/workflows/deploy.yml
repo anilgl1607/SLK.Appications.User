@@ -123,26 +123,28 @@ jobs:
       - name: Apply Kubernetes ConfigMap and Secrets
         run: |
           if [ -f "$HOME/.kube/config" ]; then
-            kubectl apply -f k8s/configmap.yaml
-            kubectl apply -f k8s/secret-template.yaml
+            if kubectl cluster-info &> /dev/null; then
+              kubectl apply -f k8s/configmap.yaml
+              kubectl apply -f k8s/secret-template.yaml
+            else
+              echo "::warning ::Kubernetes cluster is unreachable (kubeconfig may be pointing to localhost). Skipping manifest apply."
+            fi
           fi
 
       - name: Deploy / Update Container in Kubernetes
         run: |
           if [ -f "$HOME/.kube/config" ]; then
-            IMAGE="${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:sha-${{ github.sha }}"
-            # Lowercase the image URI
-            IMAGE_LOWER=$(echo "$IMAGE" | tr '[:upper:]' '[:lower:]')
-            
-            # Apply Service and Deployment
-            kubectl apply -f k8s/service.yaml
-            kubectl apply -f k8s/deployment.yaml
-            
-            # Set the new container image version and trigger zero-downtime rolling update
-            kubectl set image deployment/slk-user-api slk-user-api=$IMAGE_LOWER -n school-mngmnt-app --record || true
-            
-            # Await successful rollout
-            kubectl rollout status deployment/slk-user-api -n school-mngmnt-app --timeout=180s
+            if kubectl cluster-info &> /dev/null; then
+              IMAGE="${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:sha-${{ github.sha }}"
+              IMAGE_LOWER=$(echo "$IMAGE" | tr '[:upper:]' '[:lower:]')
+              
+              kubectl apply -f k8s/service.yaml
+              kubectl apply -f k8s/deployment.yaml
+              kubectl set image deployment/slk-user-api slk-user-api=$IMAGE_LOWER -n school-mngmnt-app --record || true
+              kubectl rollout status deployment/slk-user-api -n school-mngmnt-app --timeout=180s
+            else
+              echo "::warning ::Kubernetes cluster is unreachable. Skipping deployment rollout."
+            fi
           else
             echo "Skipping kubectl deployment commands because kubeconfig was not provided."
           fi
