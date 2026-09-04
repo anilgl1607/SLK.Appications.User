@@ -12,4 +12,8 @@
     <ProjectReference Include="..\..\Data\SLK.DataAccess\SLK.DataAccess.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Core.Libraries" Version="1.0.11" />
+  </ItemGroup>
+
 </Project>
