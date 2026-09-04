@@ -34,7 +34,6 @@ RUN if [ -n "$PACKAGE_TOKEN" ]; then \
             --username "anilgl1607" \
             --api-key ${{ secrets.PACKAGE_TOKEN }} \
             --store-password-in-clear-text; \
-    fi
 
 # Restore dependencies
 RUN dotnet restore "src/Hosts/SLK.User.Api/SLK.User.Api.csproj"
