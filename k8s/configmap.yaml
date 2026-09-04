@@ -1,12 +1,8 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: slk-user-api-config
-  namespace: school-mngmnt-app
-  labels:
-    app: slk-user-api
+  name: app-config
 data:
-  ASPNETCORE_ENVIRONMENT: "Production"
-  ASPNETCORE_URLS: "http://+:8080"
-  Logging__LogLevel__Default: "Information"
-  Logging__LogLevel__Microsoft_AspNetCore: "Warning"
+  JwtSettings__Issuer: "127.0.0.1"
+  JwtSettings__Audience: "127.0.0.1"
+  JwtSettings__ExpiryMinutes: "10"

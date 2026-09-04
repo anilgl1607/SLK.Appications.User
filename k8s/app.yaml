@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: slk-user-api
+  labels:
+    app: slk-user-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: slk-user-api
+  template:
+    metadata:
+      labels:
+        app: slk-user-api
+    spec:
+      containers:
+        - name: slk-user-api
+          image: slk-user-api:latest # Replace with your actual image name
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: "Development"
+          envFrom:
+            - configMapRef:
+                name: app-config
+            - secretRef:
+                name: app-secrets
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: slk-user-api-service
+spec:
+  type: LoadBalancer
+  selector:
+    app: slk-user-api
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
