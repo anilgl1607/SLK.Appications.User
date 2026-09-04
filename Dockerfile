@@ -29,10 +29,10 @@ COPY ["src/Models/SLK.Models/SLK.Models.csproj", "src/Models/SLK.Models/"]
 
 # Configure GitHub Packages source if GITHUB_TOKEN is supplied
 RUN if [ -n "$PACKAGE_TOKEN" ]; then \
-        dotnet nuget add source "https://nuget.pkg.github.com/anilgl1607/index.json" \
+         dotnet nuget add source "https://nuget.pkg.github.com/anilgl1607/index.json" \
             --name "github" \
-            --username "anilgl1607" \
-            --api-key ${{ secrets.PACKAGE_TOKEN }} \
+            --username "${{ github.actor }}" \
+            --password ${{ secrets.PACKAGE_TOKEN }} \
             --store-password-in-clear-text; \
 
 # Restore dependencies
