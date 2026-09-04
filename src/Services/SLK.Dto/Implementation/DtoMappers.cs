@@ -1,0 +1,72 @@
+using Riok.Mapperly.Abstractions;
+using SLK.Dto;
+using SLK.Dto.Interfaces;
+using SLK.Models;
+
+namespace SLK.Dto.Implementation
+{
+    [Mapper]
+    public partial class DtoMappers : IDtoMappers
+    {
+        [MapperIgnoreTarget(nameof(UserModel.ErrorMessage))]
+        [MapperIgnoreTarget(nameof(UserModel.ErrorCode))]
+        public partial UserModel ToModel(UserDto userDto);
+
+        [MapperIgnoreSource(nameof(UserModel.ErrorMessage))]
+        [MapperIgnoreSource(nameof(UserModel.ErrorCode))]
+        public partial UserDto ToDto(UserModel userModel);
+
+        public partial UserLoginModel? ToModel(UserLoginDto? userLoginDto);
+        public partial UserLoginDto? ToDto(UserLoginModel? userLoginModel);
+
+        public partial SearchUserResultModel ToModel(SearchUserResultDto dto);
+        public partial SearchUserResultDto ToDto(SearchUserResultModel model);
+
+        [MapperIgnoreTarget(nameof(RoleModel.ErrorMessage))]
+        [MapperIgnoreTarget(nameof(RoleModel.ErrorCode))]
+        public partial RoleModel ToModel(RoleDto roleDto);
+
+        [MapperIgnoreSource(nameof(RoleModel.ErrorMessage))]
+        [MapperIgnoreSource(nameof(RoleModel.ErrorCode))]
+        public partial RoleDto ToDto(RoleModel roleModel);
+
+        [MapperIgnoreTarget(nameof(RolePermissionsModel.PermissionsName))]
+        public partial RolePermissionsModel ToModel(RolePermissionsDto rolePermissionsDto);
+        [MapperIgnoreSource(nameof(RolePermissionsModel.PermissionsName))]
+        public partial RolePermissionsDto ToDto(RolePermissionsModel rolePermissionsModel);
+        public partial IList<RolePermissionsModel> ToModelList(IList<RolePermissionsDto> list);
+        public partial IList<RolePermissionsDto> ToDtoList(IList<RolePermissionsModel> list);
+
+        public partial PermissionsAssignModel ToModel(PermissionAssignDto permissionAssignDto);
+        public partial PermissionAssignDto ToDto(PermissionsAssignModel permissionsAssignModel);
+
+        public partial PermissionsModel ToModel(PermissionsDto permissionsDto);
+        public partial PermissionsDto ToDto(PermissionsModel permissionsModel);
+        public partial IList<PermissionsModel> ToModelList(IList<PermissionsDto> list);
+        public partial IList<PermissionsDto> ToDtoList(IList<PermissionsModel> list);
+
+        [MapperIgnoreTarget(nameof(BranchModel.ErrorMessage))]
+        [MapperIgnoreTarget(nameof(BranchModel.ErrorCode))]
+        public partial BranchModel ToModel(BranchDto branchDto);
+
+        [MapperIgnoreSource(nameof(BranchModel.ErrorMessage))]
+        [MapperIgnoreSource(nameof(BranchModel.ErrorCode))]
+        public partial BranchDto ToDto(BranchModel branchModel);
+
+        public partial BranchAssignInfo ToModel(BranchAssignDto branchAssignDto);
+        public partial BranchAssignDto ToDto(BranchAssignInfo branchAssignInfo);
+        public partial IList<BranchAssignInfo> ToModelList(IList<BranchAssignDto> list);
+        public partial IList<BranchAssignDto> ToDtoList(IList<BranchAssignInfo> list);
+
+        public partial SearchBranchResultModel ToModel(SearchBranchResultDto dto);
+        public partial SearchBranchResultDto ToDto(SearchBranchResultModel model);
+
+        public partial SearchRoleResultModel ToModel(SearchRoleResultDto dto);
+        public partial SearchRoleResultDto ToDto(SearchRoleResultModel model);
+
+        public partial SidebarMenuModel ToModel(SidebarMenuDto dto);
+        public partial SidebarMenuDto ToDto(SidebarMenuModel model);
+        public partial IList<SidebarMenuModel> ToModelList(IList<SidebarMenuDto> list);
+        public partial IList<SidebarMenuDto> ToDtoList(IList<SidebarMenuModel> list);
+    }
+}

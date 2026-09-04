@@ -1,0 +1,83 @@
+using Core.Data;
+using Core.Data.Interfaces;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using SLK.DataAccess.Contracts;
+using SLK.DataAccess.MappingProfiles;
+using SLK.Dto;
+using SLK.EfCore;
+
+namespace SLK.DataAccess.Providers
+{
+    public class RoleCommandRepository : CommonContext<UserContext>, IRoleCommandRepository
+    {
+        private readonly IEntityMapper _entityMapper;
+
+        public RoleCommandRepository(
+            IConnectionStringProvider connectionStringProvider,
+            ILoggerFactory loggerFactory,
+            IEntityMapper entityMapper) : base(connectionStringProvider, loggerFactory, "UserWriteOnly")
+        {
+            _entityMapper = entityMapper;
+        }
+
+        protected override UserContext GetContext(string connectionString, ILoggerFactory loggerFactory)
+        {
+            return new UserContext(connectionString, loggerFactory);
+        }
+
+        public async Task<RoleDto> AddRoleAsync(RoleDto roleDto, CancellationToken cancellationToken)
+        {
+            await UseWriterContextAsync(async (ctx) =>
+            {
+                var roleEntity = _entityMapper.ToEntity(roleDto);
+
+                await ctx.Roles.AddAsync(roleEntity, cancellationToken);
+                await ctx.SaveChangesAsync(cancellationToken);
+
+                roleDto.Id=roleEntity.Id;
+
+            }, true);
+            return roleDto;
+        }
+
+        public async Task<RoleDto> UpdateRoleAsync(RoleDto roleDto, CancellationToken cancellationToken)
+        {
+            await UseWriterContextAsync(async (ctx) =>
+            {
+                var existingRole = await ctx.Roles.FirstOrDefaultAsync(r => r.Id == roleDto.Id, cancellationToken);
+                if (existingRole == null)
+                {
+                    throw new KeyNotFoundException($"Role with ID {roleDto.Id} was not found.");
+                }
+
+                existingRole.Code = roleDto.Code;
+                existingRole.Name = roleDto.Name;
+                existingRole.Description = roleDto.Description;
+                existingRole.Rank = roleDto.Rank;
+
+                ctx.Roles.Update(existingRole);
+                await ctx.SaveChangesAsync(cancellationToken);
+            }, true);
+            return roleDto;
+        }
+
+        public async Task<bool> DeleteRoleAsync(long roleId, CancellationToken cancellationToken)
+        {
+            bool result = false;
+            await UseWriterContextAsync(async (ctx) =>
+            {
+                var roleEntity = await ctx.Roles.FirstOrDefaultAsync(r => r.Id == roleId, cancellationToken);
+                if (roleEntity != null)
+                {
+                    roleEntity.IsDeleted = true;
+                    ctx.Roles.Update(roleEntity);
+                    await ctx.SaveChangesAsync(cancellationToken);
+                    result = true;
+                }
+            }, true);
+            return result;
+        }
+
+    }
+}

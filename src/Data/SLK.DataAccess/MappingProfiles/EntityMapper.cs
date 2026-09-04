@@ -1,0 +1,123 @@
+using Riok.Mapperly.Abstractions;
+using SLK.Dto;
+using SLK.EfCore.Entities;
+using System.Collections.Generic;
+
+namespace SLK.DataAccess.MappingProfiles
+{
+    [Mapper]
+    public partial class EntityMapper : IEntityMapper
+    {
+        [MapperIgnoreTarget(nameof(UserDto.UserLogin))]
+        [MapperIgnoreSource(nameof(UserEntity.CreatedBy))]
+        [MapperIgnoreSource(nameof(UserEntity.CreatedOn))]
+        [MapperIgnoreSource(nameof(UserEntity.UpdatedBy))]
+        [MapperIgnoreSource(nameof(UserEntity.UpdatedOn))]
+        [MapperIgnoreSource(nameof(UserEntity.IsDeleted))]
+        public partial UserDto ToDto(UserEntity userEntity);
+
+        [MapperIgnoreSource(nameof(UserDto.UserLogin))]
+        [MapperIgnoreTarget(nameof(UserEntity.CreatedBy))]
+        [MapperIgnoreTarget(nameof(UserEntity.CreatedOn))]
+        [MapperIgnoreTarget(nameof(UserEntity.UpdatedBy))]
+        [MapperIgnoreTarget(nameof(UserEntity.UpdatedOn))]
+        [MapperIgnoreTarget(nameof(UserEntity.IsDeleted))]
+        public partial UserEntity ToEntity(UserDto userDto);
+
+        [MapProperty(nameof(UserLoginEntity.userLoginId), nameof(UserLoginDto.LoginUserId))]
+        [MapProperty(nameof(UserLoginEntity.UserId), nameof(UserLoginDto.UserLoginId))]
+        [MapProperty(nameof(UserLoginEntity.PasswordHash), nameof(UserLoginDto.HashedPassword))]
+        [MapperIgnoreSource(nameof(UserLoginEntity.CreatedBy))]
+        [MapperIgnoreSource(nameof(UserLoginEntity.CreatedOn))]
+        [MapperIgnoreSource(nameof(UserLoginEntity.UpdatedBy))]
+        [MapperIgnoreSource(nameof(UserLoginEntity.UpdatedOn))]
+        public partial UserLoginDto ToDto(UserLoginEntity userLoginEntity);
+
+        [MapProperty(nameof(UserLoginDto.LoginUserId), nameof(UserLoginEntity.userLoginId))]
+        [MapProperty(nameof(UserLoginDto.UserLoginId), nameof(UserLoginEntity.UserId))]
+        [MapProperty(nameof(UserLoginDto.HashedPassword), nameof(UserLoginEntity.PasswordHash))]
+        [MapperIgnoreTarget(nameof(UserLoginEntity.CreatedBy))]
+        [MapperIgnoreTarget(nameof(UserLoginEntity.CreatedOn))]
+        [MapperIgnoreTarget(nameof(UserLoginEntity.UpdatedBy))]
+        [MapperIgnoreTarget(nameof(UserLoginEntity.UpdatedOn))]
+        public partial UserLoginEntity ToEntity(UserLoginDto userLoginDto);
+
+        [MapperIgnoreTarget(nameof(RoleEntity.CreatedBy))]
+        [MapperIgnoreTarget(nameof(RoleEntity.CreatedOn))]
+        [MapperIgnoreTarget(nameof(RoleEntity.UpdatedBy))]
+        [MapperIgnoreTarget(nameof(RoleEntity.UpdatedOn))]
+        [MapperIgnoreTarget(nameof(RoleEntity.IsDeleted))]
+        public partial RoleEntity ToEntity(RoleDto roleDto);
+
+        [MapperIgnoreSource(nameof(RoleEntity.CreatedBy))]
+        [MapperIgnoreSource(nameof(RoleEntity.CreatedOn))]
+        [MapperIgnoreSource(nameof(RoleEntity.UpdatedBy))]
+        [MapperIgnoreSource(nameof(RoleEntity.UpdatedOn))]
+        [MapperIgnoreSource(nameof(RoleEntity.IsDeleted))]
+        public partial RoleDto ToDto(RoleEntity roleEntity);
+
+        [MapperIgnoreTarget(nameof(RolePermissionsEntity.CreatedBy))]
+        [MapperIgnoreTarget(nameof(RolePermissionsEntity.CreatedOn))]
+        [MapperIgnoreTarget(nameof(RolePermissionsEntity.UpdatedBy))]
+        [MapperIgnoreTarget(nameof(RolePermissionsEntity.UpdatedOn))]
+        [MapperIgnoreTarget(nameof(RolePermissionsEntity.RoleId))]
+        [MapperIgnoreTarget(nameof(RolePermissionsEntity.UserId))]
+        public partial RolePermissionsEntity ToEntity(RolePermissionsDto rolePermissionsDto);
+
+        [MapperIgnoreSource(nameof(RolePermissionsEntity.CreatedBy))]
+        [MapperIgnoreSource(nameof(RolePermissionsEntity.CreatedOn))]
+        [MapperIgnoreSource(nameof(RolePermissionsEntity.UpdatedBy))]
+        [MapperIgnoreSource(nameof(RolePermissionsEntity.UpdatedOn))]
+        [MapperIgnoreSource(nameof(RolePermissionsEntity.RoleId))]
+        [MapperIgnoreSource(nameof(RolePermissionsEntity.UserId))]
+        public partial RolePermissionsDto ToDto(RolePermissionsEntity rolePermissionsEntity);
+
+        public partial IList<RolePermissionsEntity> ToEntityList(IList<RolePermissionsDto> list);
+        public partial IList<RolePermissionsDto> ToDtoList(IList<RolePermissionsEntity> list);
+
+        [MapperIgnoreTarget(nameof(PermissionsEntity.CreatedBy))]
+        [MapperIgnoreTarget(nameof(PermissionsEntity.CreatedOn))]
+        [MapperIgnoreTarget(nameof(PermissionsEntity.UpdatedBy))]
+        [MapperIgnoreTarget(nameof(PermissionsEntity.UpdatedOn))]
+        public partial PermissionsEntity ToEntity(PermissionsDto permissionsDto);
+
+        [MapperIgnoreSource(nameof(PermissionsEntity.CreatedBy))]
+        [MapperIgnoreSource(nameof(PermissionsEntity.CreatedOn))]
+        [MapperIgnoreSource(nameof(PermissionsEntity.UpdatedBy))]
+        [MapperIgnoreSource(nameof(PermissionsEntity.UpdatedOn))]
+        public partial PermissionsDto ToDto(PermissionsEntity permissionsEntity);
+
+        public partial IList<PermissionsEntity> ToEntityList(IList<PermissionsDto> list);
+        public partial IList<PermissionsDto> ToDtoList(IList<PermissionsEntity> list);
+        [MapperIgnoreTarget(nameof(BranchEntity.CreatedBy))]
+        [MapperIgnoreTarget(nameof(BranchEntity.CreatedOn))]
+        [MapperIgnoreTarget(nameof(BranchEntity.UpdatedBy))]
+        [MapperIgnoreTarget(nameof(BranchEntity.UpdatedOn))]
+        [MapperIgnoreTarget(nameof(BranchEntity.IsDeleted))]
+        public partial BranchEntity ToEntity(BranchDto branchDto);
+
+        [MapperIgnoreSource(nameof(BranchEntity.CreatedBy))]
+        [MapperIgnoreSource(nameof(BranchEntity.CreatedOn))]
+        [MapperIgnoreSource(nameof(BranchEntity.UpdatedBy))]
+        [MapperIgnoreSource(nameof(BranchEntity.UpdatedOn))]
+        [MapperIgnoreSource(nameof(BranchEntity.IsDeleted))]
+        public partial BranchDto ToDto(BranchEntity branchEntity);
+
+        [MapperIgnoreTarget(nameof(BranchAssigningEntity.CreatedBy))]
+        [MapperIgnoreTarget(nameof(BranchAssigningEntity.CreatedOn))]
+        [MapperIgnoreTarget(nameof(BranchAssigningEntity.UpdatedBy))]
+        [MapperIgnoreTarget(nameof(BranchAssigningEntity.UpdatedOn))]
+        [MapperIgnoreTarget(nameof(BranchAssigningEntity.UserId))]
+        public partial BranchAssigningEntity ToEntity(AssigningDto assigningDto);
+
+        [MapperIgnoreSource(nameof(BranchAssigningEntity.CreatedBy))]
+        [MapperIgnoreSource(nameof(BranchAssigningEntity.CreatedOn))]
+        [MapperIgnoreSource(nameof(BranchAssigningEntity.UpdatedBy))]
+        [MapperIgnoreSource(nameof(BranchAssigningEntity.UpdatedOn))]
+        [MapperIgnoreSource(nameof(BranchAssigningEntity.UserId))]
+        public partial AssigningDto ToDto(BranchAssigningEntity branchAssigningEntity);
+
+        public partial IList<BranchAssigningEntity> ToEntityList(IList<AssigningDto> list);
+        public partial IList<AssigningDto> ToDtoList(IList<BranchAssigningEntity> list);
+    }
+}

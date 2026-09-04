@@ -1,0 +1,160 @@
+using Asp.Versioning;
+using Core.Security;
+using Microsoft.AspNetCore.Mvc;
+using SLK.BServices.Contracts;
+using SLK.Models;
+
+namespace SLK.User.Api.Controllers
+{
+    [Route("eapi-branch/v{version:apiVersion}")]
+    [ApiVersion("1")]
+    [ApiController]
+    public class BranchWriteController : ControllerBase
+    {
+        private readonly IBranchWriteOperations _writeOperations;
+        private readonly ILogger<BranchWriteController> _logger;
+
+        public BranchWriteController(IBranchWriteOperations writeOperations, ILogger<BranchWriteController> logger)
+        {
+            _writeOperations = writeOperations;
+            _logger = logger;
+        }
+
+        [HttpPost("branch")]
+        [ProducesResponseType(typeof(BranchModel), StatusCodes.Status201Created)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        public async Task<IActionResult> AddBranch([FromBody] BranchModel branch, CancellationToken cancellationToken = default)
+        {
+            if (!ModelState.IsValid)
+            {
+                return StatusCode(StatusCodes.Status400BadRequest, ModelState);
+            }
+
+            try
+            {
+                var result = await _writeOperations.AddBranchAsync(branch, cancellationToken);
+
+                if (result.ErrorCode > 0)
+                {
+                    return StatusCode(result.ErrorCode, result.ErrorMessage);
+                }
+
+                return StatusCode(StatusCodes.Status201Created, result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error occurred while adding branch.");
+                return StatusCode(StatusCodes.Status500InternalServerError, "An unexpected error occurred.");
+            }
+        }
+
+        [HttpPut("branch/{id:long}")]
+        [ProducesResponseType(typeof(BranchModel), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        public async Task<IActionResult> UpdateBranch(long id, [FromBody] BranchModel branch, CancellationToken cancellationToken = default)
+        {
+            if (id <= 0)
+            {
+                return StatusCode(StatusCodes.Status400BadRequest, "A valid branch id is required.");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                return StatusCode(StatusCodes.Status400BadRequest, ModelState);
+            }
+
+            try
+            {
+                branch.Id = id;
+                var result = await _writeOperations.UpdateBranchAsync(branch, cancellationToken);
+                
+                if (result.ErrorCode > 0)
+                {
+                    return StatusCode(result.ErrorCode, result.ErrorMessage);
+                }
+                
+                return Ok(result);
+            }
+            catch (KeyNotFoundException ex)
+            {
+                _logger.LogWarning(ex, "Branch not found for update. BranchId: {BranchId}", id);
+                return StatusCode(StatusCodes.Status404NotFound, ex.Message);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error occurred while updating branch. BranchId: {BranchId}", id);
+                return StatusCode(StatusCodes.Status500InternalServerError, "An unexpected error occurred.");
+            }
+        }
+
+        [HttpDelete("branch/{id:long}")]
+        [ProducesResponseType(typeof(bool), StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        public async Task<IActionResult> DeleteBranch(long id, CancellationToken cancellationToken = default)
+        {
+            if (id <= 0)
+            {
+                return StatusCode(StatusCodes.Status400BadRequest, "A valid branch id is required.");
+            }
+
+            try
+            {
+                var isDeleted = await _writeOperations.DeleteBranchAsync(id, cancellationToken);
+                if (!isDeleted)
+                {
+                    return NotFound($"Branch with id {id} was not found or is already deleted.");
+                }
+
+                return StatusCode(StatusCodes.Status204NoContent);
+            }catch (KeyNotFoundException e)
+            {
+                _logger.LogError(e, $"Branch not found with Id: {id}");
+                return StatusCode(StatusCodes.Status404NotFound, e.Message);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error occurred while deleting branch. BranchId: {BranchId}", id);
+                return StatusCode(StatusCodes.Status500InternalServerError, "An unexpected error occurred.");
+            }
+        }
+
+        [HttpPost("branch/assign/{userId}")]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType (StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        public async Task<IActionResult> AssignBranch(long userId, [FromBody]BranchAssignInfo branchAssign,CancellationToken cancellationToken = default)
+        {
+            if (userId<=0)
+            {
+                return StatusCode(StatusCodes.Status400BadRequest, "User Id required.");
+            }
+            try
+            {
+                var result = await _writeOperations.AssignBranch(userId, branchAssign, cancellationToken);
+
+                if (result.ErrorCode>0)
+
+                {
+                    return StatusCode(result.ErrorCode, result.ErrorMessage);
+                }
+
+                return StatusCode(StatusCodes.Status201Created, result);
+            }
+            catch (KeyNotFoundException ex)
+            {
+                _logger.LogWarning(ex, "User not found for branch assignment. UserId: {UserId}", userId);
+                return StatusCode(StatusCodes.Status404NotFound, ex.Message);
+            }
+            catch (Exception e)
+            {
+                _logger.LogError(e, "While Assigning Branches to User Id exception occured.");
+                return StatusCode(StatusCodes.Status500InternalServerError, "While Assigning Branches to User Id exception occured.");
+            }
+        }
+    }
+}

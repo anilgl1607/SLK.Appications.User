@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: slk-user-api
+  namespace: default
+  labels:
+    app: slk-user-api
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: slk-user-api
+  template:
+    metadata:
+      labels:
+        app: slk-user-api
+    spec:
+      containers:
+        - name: slk-user-api
+          image: ghcr.io/anilgl1607/slk-user-api:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+              name: http
+          envFrom:
+            - configMapRef:
+                name: slk-user-api-config
+            - secretRef:
+                name: slk-user-api-secrets
+                optional: true
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          livenessProbe:
+            httpGet:
+              path: /eapi-role/v1/role
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /eapi-role/v1/role
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 2
+      # Uncomment if pulling from private registry
+      # imagePullSecrets:
+      #   - name: ghcr-secret

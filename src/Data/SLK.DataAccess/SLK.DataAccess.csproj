@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Core.Libraries" Version="1.0.9" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\Services\SLK.Dto\SLK.Dto.csproj" />
+		<ProjectReference Include="..\SLK.EfCore\SLK.EfCore.csproj" />
+	</ItemGroup>
+
+</Project>
