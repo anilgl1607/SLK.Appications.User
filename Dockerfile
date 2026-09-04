@@ -31,7 +31,7 @@ COPY ["src/Models/SLK.Models/SLK.Models.csproj", "src/Models/SLK.Models/"]
 RUN if [ -n "$GITHUB_TOKEN" ]; then \
         dotnet nuget add source "https://nuget.pkg.github.com/anilgl1607/index.json" \
             --name "github" \
-            --username "actions" \
+            --username "anilgl1607" \
             --password "$GITHUB_TOKEN" \
             --store-password-in-clear-text; \
     fi
