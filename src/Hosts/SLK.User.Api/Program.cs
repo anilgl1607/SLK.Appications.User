@@ -25,7 +25,20 @@ public class Program
 #if DEBUG
         debuger = true;
 #endif
-        HostEngine.Run("SLK.Applications.User", debuger, registredServices, initApp);
+        var options = new BuilderOptions
+        {
+            EnableCors = true,
+            CorsPolicyName = "AllowFrontend",
+            ConfigureCors = policy =>
+            {
+                policy.WithOrigins("http://localhost:3000", "http://127.0.0.1:3000", "http://localhost:5173", "http://127.0.0.1:5173")
+                      .AllowAnyHeader()
+                      .AllowAnyMethod()
+                      .AllowCredentials();
+            }
+        };
+
+        HostEngine.Run("SLK.Applications.User", debuger, registredServices, initApp, options);
     }
     static void registredServices(IServiceCollection services)
     {
