@@ -2,7 +2,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: slk-user-api-config
-  namespace: default
+  namespace: school-mngmnt-app
   labels:
     app: slk-user-api
 data:

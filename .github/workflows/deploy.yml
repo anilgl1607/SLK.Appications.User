@@ -2,7 +2,7 @@ name: Build, Containerize & Deploy to Kubernetes
 
 on:
   push:
-    branches: ["main"]
+    branches: ["master"]
   workflow_dispatch:
 
 permissions:
@@ -120,10 +120,11 @@ jobs:
             echo "::warning ::KUBE_CONFIG_DATA secret is not configured. Skipping live cluster rollout."
           fi
 
-      - name: Apply Kubernetes ConfigMap
+      - name: Apply Kubernetes ConfigMap and Secrets
         run: |
           if [ -f "$HOME/.kube/config" ]; then
             kubectl apply -f k8s/configmap.yaml
+            kubectl apply -f k8s/secret-template.yaml
           fi
 
       - name: Deploy / Update Container in Kubernetes
@@ -138,10 +139,10 @@ jobs:
             kubectl apply -f k8s/deployment.yaml
             
             # Set the new container image version and trigger zero-downtime rolling update
-            kubectl set image deployment/slk-user-api slk-user-api=$IMAGE_LOWER --record || true
+            kubectl set image deployment/slk-user-api slk-user-api=$IMAGE_LOWER -n school-mngmnt-app --record || true
             
             # Await successful rollout
-            kubectl rollout status deployment/slk-user-api --timeout=180s
+            kubectl rollout status deployment/slk-user-api -n school-mngmnt-app --timeout=180s
           else
             echo "Skipping kubectl deployment commands because kubeconfig was not provided."
           fi
