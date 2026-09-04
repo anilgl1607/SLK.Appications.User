@@ -53,4 +53,3 @@ WORKDIR /app
 COPY --from=build /app/publish .
 
 ENTRYPOINT ["dotnet", "SLK.User.Api.dll"]
-
