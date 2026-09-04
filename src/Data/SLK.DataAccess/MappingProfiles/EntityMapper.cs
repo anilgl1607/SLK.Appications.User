@@ -119,5 +119,17 @@ namespace SLK.DataAccess.MappingProfiles
 
         public partial IList<BranchAssigningEntity> ToEntityList(IList<AssigningDto> list);
         public partial IList<AssigningDto> ToDtoList(IList<BranchAssigningEntity> list);
+
+        [MapperIgnoreTarget(nameof(SystemConfigEntity.CreatedBy))]
+        [MapperIgnoreTarget(nameof(SystemConfigEntity.CreatedOn))]
+        [MapperIgnoreTarget(nameof(SystemConfigEntity.UpdatedBy))]
+        [MapperIgnoreTarget(nameof(SystemConfigEntity.UpdatedOn))]
+        public partial SystemConfigEntity ToEntity(SystemConfigDto dto);
+
+        [MapperIgnoreSource(nameof(SystemConfigEntity.CreatedBy))]
+        [MapperIgnoreSource(nameof(SystemConfigEntity.CreatedOn))]
+        [MapperIgnoreSource(nameof(SystemConfigEntity.UpdatedBy))]
+        [MapperIgnoreSource(nameof(SystemConfigEntity.UpdatedOn))]
+        public partial SystemConfigDto ToDto(SystemConfigEntity entity);
     }
 }

@@ -17,6 +17,7 @@ namespace SLK.EfCore
         public DbSet<BranchEntity> Branches { get; set; } = null!;
         public DbSet<BranchAssigningEntity> BranchAssignings { get; set; } = null!;
         public DbSet<PermissionsEntity> Permissions { get; set; } = null!;
+        public DbSet<SystemConfigEntity> SystemConfigs { get; set; } = null!;
 
         public UserContext(string connectionString, ILoggerFactory factory)
         {
@@ -56,6 +57,7 @@ namespace SLK.EfCore
             modelBuilder.ApplyConfiguration(new BranchAssigningConfigMap());
             modelBuilder.ApplyConfiguration(new PermissionsConfigMap());
             modelBuilder.ApplyConfiguration(new RolePermissionsConfig());
+            modelBuilder.ApplyConfiguration(new SystemConfigMap());
         }
     }
 }

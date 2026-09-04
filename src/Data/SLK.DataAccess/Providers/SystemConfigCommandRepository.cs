@@ -1,0 +1,72 @@
+using Core.Data;
+using Core.Data.Interfaces;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using SLK.DataAccess.Contracts;
+using SLK.DataAccess.MappingProfiles;
+using SLK.Dto;
+using SLK.EfCore;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace SLK.DataAccess.Providers
+{
+    public class SystemConfigCommandRepository : CommonContext<UserContext>, ISystemConfigCommandRepository
+    {
+        private readonly IEntityMapper _entityMapper;
+
+        public SystemConfigCommandRepository(
+            IConnectionStringProvider connectionStringProvider,
+            ILoggerFactory loggerFactory,
+            IEntityMapper entityMapper) : base(connectionStringProvider, loggerFactory, "UserWriteOnly")
+        {
+            _entityMapper = entityMapper;
+        }
+
+        protected override UserContext GetContext(string connectionString, ILoggerFactory loggerFactory)
+        {
+            return new UserContext(connectionString, loggerFactory);
+        }
+
+        public async Task<SystemConfigDto> AddSystemConfigAsync(SystemConfigDto systemConfigDto, CancellationToken cancellationToken)
+        {
+            await UseWriterContextAsync(async ctx =>
+            {
+                var entity = _entityMapper.ToEntity(systemConfigDto);
+
+                await ctx.SystemConfigs.AddAsync(entity, cancellationToken);
+                await ctx.SaveChangesAsync(cancellationToken);
+
+                systemConfigDto.Id = entity.Id;
+            }, true);
+
+            return systemConfigDto;
+        }
+
+        public async Task<SystemConfigDto> UpdateSystemConfigAsync(SystemConfigDto systemConfigDto, CancellationToken cancellationToken)
+        {
+            await UseWriterContextAsync(async ctx =>
+            {
+                var existing = await ctx.SystemConfigs.FirstOrDefaultAsync(c => c.Id == systemConfigDto.Id, cancellationToken);
+                if (existing == null)
+                {
+                    throw new KeyNotFoundException($"System configuration with ID {systemConfigDto.Id} was not found.");
+                }
+
+                existing.IdleLogoutMin = systemConfigDto.IdleLogoutMin;
+                existing.MaxLoginAttempts = systemConfigDto.MaxLoginAttempts;
+                existing.PasswordLength = systemConfigDto.PasswordLength;
+                existing.Prefix1 = systemConfigDto.Prefix1;
+                existing.Prefix2 = systemConfigDto.Prefix2;
+                existing.Prefix3 = systemConfigDto.Prefix3;
+                existing.Prefix4 = systemConfigDto.Prefix4;
+
+                ctx.SystemConfigs.Update(existing);
+                await ctx.SaveChangesAsync(cancellationToken);
+            }, true);
+
+            return systemConfigDto;
+        }
+    }
+}
