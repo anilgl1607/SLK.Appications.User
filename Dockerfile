@@ -33,9 +33,8 @@ RUN if [ -n "$GITHUB_TOKEN" ]; then \
             --name "github" \
             --username "anilgl1607" \
             --password "$GITHUB_TOKEN" \
-            --store-password-in-clear-text; \
+           --store-password-in-clear-text; \
     fi
-
 # Restore dependencies
 RUN dotnet restore "src/Hosts/SLK.User.Api/SLK.User.Api.csproj"
 
