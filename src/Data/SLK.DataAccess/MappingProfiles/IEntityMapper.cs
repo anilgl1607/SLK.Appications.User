@@ -28,5 +28,8 @@ namespace SLK.DataAccess.MappingProfiles
         AssigningDto ToDto(BranchAssigningEntity branchAssigningEntity);
         IList<BranchAssigningEntity> ToEntityList(IList<AssigningDto> list);
         IList<AssigningDto> ToDtoList(IList<BranchAssigningEntity> list);
+
+        SystemConfigEntity ToEntity(SystemConfigDto dto);
+        SystemConfigDto ToDto(SystemConfigEntity entity);
     }
 }

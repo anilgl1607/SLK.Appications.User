@@ -68,5 +68,13 @@ namespace SLK.Dto.Implementation
         public partial SidebarMenuDto ToDto(SidebarMenuModel model);
         public partial IList<SidebarMenuModel> ToModelList(IList<SidebarMenuDto> list);
         public partial IList<SidebarMenuDto> ToDtoList(IList<SidebarMenuModel> list);
+
+        [MapperIgnoreTarget(nameof(SystemConfigModel.ErrorMessage))]
+        [MapperIgnoreTarget(nameof(SystemConfigModel.ErrorCode))]
+        public partial SystemConfigModel ToModel(SystemConfigDto dto);
+
+        [MapperIgnoreSource(nameof(SystemConfigModel.ErrorMessage))]
+        [MapperIgnoreSource(nameof(SystemConfigModel.ErrorCode))]
+        public partial SystemConfigDto ToDto(SystemConfigModel model);
     }
 }

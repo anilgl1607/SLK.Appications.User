@@ -46,5 +46,8 @@ namespace SLK.Dto.Interfaces
         SidebarMenuDto ToDto(SidebarMenuModel model);
         IList<SidebarMenuModel> ToModelList(IList<SidebarMenuDto> list);
         IList<SidebarMenuDto> ToDtoList(IList<SidebarMenuModel> list);
+
+        SystemConfigModel ToModel(SystemConfigDto dto);
+        SystemConfigDto ToDto(SystemConfigModel model);
     }
 }

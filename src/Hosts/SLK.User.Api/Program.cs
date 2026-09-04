@@ -70,6 +70,12 @@ public class Program
         services.AddScoped<IUserQueryRepository, UserQueryRepository>();
         services.AddScoped<IUserReadOperations, UserReadOperations>();
 
+        services.AddScoped<ISystemConfigCommandRepository, SystemConfigCommandRepository>();
+        services.AddScoped<ISystemConfigWriteOperations, SystemConfigWriteOperations>();
+
+        services.AddScoped<ISystemConfigQueryRepository, SystemConfigQueryRepository>();
+        services.AddScoped<ISystemConfigReadOperations, SystemConfigReadOperations>();
+
         services.AddSingleton<IEntityMapper, EntityMapper>();
         services.AddSingleton<IDtoMappers, DtoMappers>();
 
