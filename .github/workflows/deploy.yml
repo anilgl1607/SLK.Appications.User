@@ -35,8 +35,8 @@ jobs:
           dotnet nuget add source "https://nuget.pkg.github.com/anilgl1607/index.json" \
             --name "github" \
             --username "${{ github.actor }}" \
-            --api-key ${{ secrets.PACKAGE_TOKEN }} \
-            --store-password-in-clear-text
+            --password ${{ secrets.PACKAGE_TOKEN }} \
+            --store-password-in-clear-text;
 
       - name: Restore dependencies
         run: dotnet restore
