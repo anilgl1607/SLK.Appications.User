@@ -63,3 +63,4 @@ VALUES
 ((SELECT id FROM commondb.permissions WHERE code = 'MENU_SYSTEM_CONFIG'), 'ACT_SYSCONFIG_EDIT', 'Edit System Config', 'Update system configuration parameters', '', 'edit', 313, 'ACTION', false);
 
 COMMIT;
+
