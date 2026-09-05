@@ -7,10 +7,6 @@ using SLK.DataAccess.MappingProfiles;
 using SLK.DataAccess.Repositories.Contracts;
 using SLK.Dto;
 using SLK.EfCore;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
-using System.Collections.Generic;
 
 namespace SLK.DataAccess.Repositories.Providers
 {
@@ -106,49 +102,51 @@ namespace SLK.DataAccess.Repositories.Providers
             return result;
         }
 
-        public async Task<IList<SearchBranchResultDto>> GetAllBranchesAsync(CancellationToken cancellationToken = default)
+        public async Task<IList<BranchDto>> GetAllBranchesAsync(CancellationToken cancellationToken = default)
         {
-            var result = new List<SearchBranchResultDto>();
+            var result = new List<BranchDto>();
             await UseReaderContextAsync(async ctx =>
             {
                 result = await ctx.Branches.AsNoTracking()
                     .Where(b => !b.IsDeleted)
-                    .Select(b => new SearchBranchResultDto
+                    .Select(b => new BranchDto
                     {
                         Id = b.Id,
                         Code = b.Code,
                         Name = b.Name,
                         Email = b.Email,
                         ContactNumber = b.ContactNumber,
-                        BranchHead = b.BranchHead
+                        BranchHead = b.BranchHead,
+                        IsParent = b.IsParent,
                     })
                     .ToListAsync(cancellationToken);
             });
             return result;
         }
 
-        public async Task<IList<SearchBranchResultDto>> GetBranchesByUserIdAsync(long userId, CancellationToken cancellationToken = default)
+        public async Task<IList<BranchDto>> GetBranchesByUserIdAsync(long userId, CancellationToken cancellationToken = default)
         {
-            var result = new List<SearchBranchResultDto>();
+            var result = new List<BranchDto>();
             await UseReaderContextAsync(async ctx =>
             {
-                var assignedBranchIds = await ctx.BranchAssignings.AsNoTracking()
-                    .Where(a => a.UserId == userId)
-                    .Select(a => a.BranchId)
-                    .ToListAsync(cancellationToken);
+                var userLogin = await ctx.UserLogins.AsNoTracking().FirstOrDefaultAsync(u => u.UserId == userId || u.Id == userId, cancellationToken);
+                if (userLogin == null)
+                {
+                    return;
+                }
 
-                result = await ctx.Branches.AsNoTracking()
-                    .Where(b => !b.IsDeleted && assignedBranchIds.Contains(b.Id))
-                    .Select(b => new SearchBranchResultDto
-                    {
-                        Id = b.Id,
-                        Code = b.Code,
-                        Name = b.Name,
-                        Email = b.Email,
-                        ContactNumber = b.ContactNumber,
-                        BranchHead = b.BranchHead
-                    })
-                    .ToListAsync(cancellationToken);
+                result = await (from b in ctx.Branches.AsNoTracking()
+                                join a in ctx.BranchAssignings.AsNoTracking() on b.Id equals a.BranchId
+                                where !b.IsDeleted && a.UserId == userLogin.Id
+                                select new BranchDto
+                                {
+                                    Id = b.Id,
+                                    Code = b.Code,
+                                    Name = b.Name,
+                                    Email = b.Email,
+                                    ContactNumber = b.ContactNumber,
+                                    BranchHead = b.BranchHead
+                                }).ToListAsync(cancellationToken);
             });
             return result;
         }

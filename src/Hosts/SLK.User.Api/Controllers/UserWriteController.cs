@@ -42,6 +42,11 @@ namespace SLK.User.Api.Controllers
 
                 return StatusCode(StatusCodes.Status201Created, result);
             }
+            catch (InvalidOperationException ex)
+            {
+                _logger.LogWarning(ex, "Validation failed while adding user: {Message}", ex.Message);
+                return StatusCode(StatusCodes.Status400BadRequest, ex.Message);
+            }
             catch (OperationCanceledException)
             {
                 _logger.LogWarning("AddUser request was canceled.");
@@ -85,6 +90,11 @@ namespace SLK.User.Api.Controllers
             {
                 _logger.LogWarning(ex, "User not found for update. UserId: {UserId}", id);
                 return StatusCode(StatusCodes.Status404NotFound, ex.Message);
+            }
+            catch (InvalidOperationException ex)
+            {
+                _logger.LogWarning(ex, "Validation failed while updating user. UserId: {UserId}, Message: {Message}", id, ex.Message);
+                return StatusCode(StatusCodes.Status400BadRequest, ex.Message);
             }
             catch (OperationCanceledException)
             {

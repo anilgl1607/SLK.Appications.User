@@ -64,10 +64,18 @@ namespace SLK.DataAccess.Repositories.Providers
 
         private async Task<IList<SidebarMenuDto>> BuildSidebarTreeAsync(UserContext ctx, List<long> allowedPermissionIds, CancellationToken cancellationToken)
         {
-            var flatPermissions = await ctx.Permissions
+            if (allowedPermissionIds == null || allowedPermissionIds.Count == 0)
+            {
+                return new List<SidebarMenuDto>();
+            }
+
+            var rawPermissions = await ctx.Permissions
                 .AsNoTracking()
-                .Where(p => !p.IsDeleted && allowedPermissionIds.Contains(p.Id) && p.PermissionType != EfCore.Entities.PermissionTypes.Action)
+                .Where(p => !p.IsDeleted && allowedPermissionIds.Contains(p.Id))
                 .OrderBy(p => p.Order)
+                .ToListAsync(cancellationToken);
+
+            var flatPermissions = rawPermissions
                 .Select(p => new SidebarMenuDto
                 {
                     Id = p.Id,
@@ -79,7 +87,7 @@ namespace SLK.DataAccess.Repositories.Providers
                     Order = p.Order,
                     PermissionType = (SLK.Dto.PermissionTypes)(int)p.PermissionType
                 })
-                .ToListAsync(cancellationToken);
+                .ToList();
 
             var lookup = flatPermissions.ToLookup(p => p.ParentId);
             var tree = new List<SidebarMenuDto>();

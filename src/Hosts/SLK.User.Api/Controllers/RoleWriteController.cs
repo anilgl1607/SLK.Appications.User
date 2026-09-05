@@ -40,6 +40,11 @@ namespace SLK.User.Api.Controllers
 
                 return StatusCode(StatusCodes.Status201Created, result);
             }
+            catch (InvalidOperationException ex)
+            {
+                _logger.LogWarning(ex, "Validation failed while adding role: {Message}", ex.Message);
+                return StatusCode(StatusCodes.Status400BadRequest, ex.Message);
+            }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error occurred while adding role.");
@@ -78,6 +83,11 @@ namespace SLK.User.Api.Controllers
             {
                 _logger.LogWarning(ex, "Role not found for update. RoleId: {RoleId}", id);
                 return NotFound(ex.Message);
+            }
+            catch (InvalidOperationException ex)
+            {
+                _logger.LogWarning(ex, "Validation failed while updating role. RoleId: {RoleId}, Message: {Message}", id, ex.Message);
+                return StatusCode(StatusCodes.Status400BadRequest, ex.Message);
             }
             catch (Exception ex)
             {

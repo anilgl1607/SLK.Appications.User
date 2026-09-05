@@ -42,6 +42,11 @@ namespace SLK.User.Api.Controllers
 
                 return StatusCode(StatusCodes.Status201Created, result);
             }
+            catch (InvalidOperationException ex)
+            {
+                _logger.LogWarning(ex, "Validation failed while adding branch: {Message}", ex.Message);
+                return StatusCode(StatusCodes.Status400BadRequest, ex.Message);
+            }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error occurred while adding branch.");
@@ -70,18 +75,23 @@ namespace SLK.User.Api.Controllers
             {
                 branch.Id = id;
                 var result = await _writeOperations.UpdateBranchAsync(branch, cancellationToken);
-                
+
                 if (result.ErrorCode > 0)
                 {
                     return StatusCode(result.ErrorCode, result.ErrorMessage);
                 }
-                
+
                 return Ok(result);
             }
             catch (KeyNotFoundException ex)
             {
                 _logger.LogWarning(ex, "Branch not found for update. BranchId: {BranchId}", id);
                 return StatusCode(StatusCodes.Status404NotFound, ex.Message);
+            }
+            catch (InvalidOperationException ex)
+            {
+                _logger.LogWarning(ex, "Validation failed while updating branch. BranchId: {BranchId}, Message: {Message}", id, ex.Message);
+                return StatusCode(StatusCodes.Status400BadRequest, ex.Message);
             }
             catch (Exception ex)
             {
@@ -111,7 +121,8 @@ namespace SLK.User.Api.Controllers
                 }
 
                 return StatusCode(StatusCodes.Status204NoContent);
-            }catch (KeyNotFoundException e)
+            }
+            catch (KeyNotFoundException e)
             {
                 _logger.LogError(e, $"Branch not found with Id: {id}");
                 return StatusCode(StatusCodes.Status404NotFound, e.Message);
@@ -125,11 +136,11 @@ namespace SLK.User.Api.Controllers
 
         [HttpPost("branch/assign/{userId}")]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        [ProducesResponseType (StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> AssignBranch(long userId, [FromBody]BranchAssignInfo branchAssign,CancellationToken cancellationToken = default)
+        public async Task<IActionResult> AssignBranch(long userId, [FromBody] BranchAssignInfo branchAssign, CancellationToken cancellationToken = default)
         {
-            if (userId<=0)
+            if (userId <= 0)
             {
                 return StatusCode(StatusCodes.Status400BadRequest, "User Id required.");
             }
@@ -137,7 +148,7 @@ namespace SLK.User.Api.Controllers
             {
                 var result = await _writeOperations.AssignBranch(userId, branchAssign, cancellationToken);
 
-                if (result.ErrorCode>0)
+                if (result.ErrorCode > 0)
 
                 {
                     return StatusCode(result.ErrorCode, result.ErrorMessage);

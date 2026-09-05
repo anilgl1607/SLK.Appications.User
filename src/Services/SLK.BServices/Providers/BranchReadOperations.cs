@@ -43,13 +43,13 @@ namespace SLK.Services.Operations.Providers
             );
         }
 
-        public async Task<System.Collections.Generic.IList<SearchBranchResultModel>> GetAllBranchesAsync(CancellationToken cancellationToken = default)
+        public async Task<System.Collections.Generic.IList<BranchModel>> GetAllBranchesAsync(CancellationToken cancellationToken = default)
         {
             var dtos = await _branchQueryRepository.GetAllBranchesAsync(cancellationToken);
             return System.Linq.Enumerable.ToList(System.Linq.Enumerable.Select(dtos, d => _dtoMappers.ToModel(d)));
         }
 
-        public async Task<System.Collections.Generic.IList<SearchBranchResultModel>> GetBranchesByUserIdAsync(long userId, CancellationToken cancellationToken = default)
+        public async Task<System.Collections.Generic.IList<BranchModel>> GetBranchesByUserIdAsync(long userId, CancellationToken cancellationToken = default)
         {
             var dtos = await _branchQueryRepository.GetBranchesByUserIdAsync(userId, cancellationToken);
             return System.Linq.Enumerable.ToList(System.Linq.Enumerable.Select(dtos, d => _dtoMappers.ToModel(d)));

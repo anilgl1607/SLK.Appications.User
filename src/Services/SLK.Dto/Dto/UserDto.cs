@@ -12,6 +12,7 @@ namespace SLK.Dto
         public string? Address { get; set; }
         public int Status { get; set; }
         public long BranchId { get; set; }
+        public bool IsDeleted { get; set; }
         public UserLoginDto? UserLogin { get; set; }
     }
 

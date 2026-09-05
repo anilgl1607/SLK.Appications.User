@@ -13,7 +13,7 @@ namespace SLK.BServices.Providers
         private readonly IDtoMappers _dtoMappers;
 
         public BranchWriteOperations(
-            IBranchCommandRepository branchCommandRepository, 
+            IBranchCommandRepository branchCommandRepository,
             IDtoMappers dtoMappers)
         {
             _branchCommandRepository = branchCommandRepository;
@@ -24,27 +24,50 @@ namespace SLK.BServices.Providers
         {
             if (branchModel == null)
             {
-                branchModel?.ErrorCode=400;
-                branchModel?.ErrorMessage="Branch request Can not be null.";
-                return branchModel!;
+                return new BranchModel
+                {
+                    ErrorCode = 400,
+                    ErrorMessage = "Branch request Can not be null."
+                };
             }
-            var dto = _dtoMappers.ToDto(branchModel);
-            var resultDto = await _branchCommandRepository.AddBranchAsync(dto, cancellationToken);
-            return _dtoMappers.ToModel(resultDto);
+
+            try
+            {
+                var dto = _dtoMappers.ToDto(branchModel);
+                var resultDto = await _branchCommandRepository.AddBranchAsync(dto, cancellationToken);
+                return _dtoMappers.ToModel(resultDto);
+            }
+            catch (InvalidOperationException ex)
+            {
+                branchModel.ErrorCode = 400;
+                branchModel.ErrorMessage = ex.Message;
+                return branchModel;
+            }
         }
 
         public async Task<BranchModel> UpdateBranchAsync(BranchModel branchModel, CancellationToken cancellationToken)
         {
             if (branchModel == null)
             {
-                branchModel?.ErrorCode=400;
-                branchModel?.ErrorMessage="Branch request Can not be null.";
-                return branchModel!;
+                return new BranchModel
+                {
+                    ErrorCode = 400,
+                    ErrorMessage = "Branch request Can not be null."
+                };
             }
-            
-            var dto = _dtoMappers.ToDto(branchModel);
-            var resultDto = await _branchCommandRepository.UpdateBranchAsync(dto, cancellationToken);
-            return resultDto != null ? _dtoMappers.ToModel(resultDto) : null!;
+
+            try
+            {
+                var dto = _dtoMappers.ToDto(branchModel);
+                var resultDto = await _branchCommandRepository.UpdateBranchAsync(dto, cancellationToken);
+                return resultDto != null ? _dtoMappers.ToModel(resultDto) : null!;
+            }
+            catch (InvalidOperationException ex)
+            {
+                branchModel.ErrorCode = 400;
+                branchModel.ErrorMessage = ex.Message;
+                return branchModel;
+            }
         }
 
         public async Task<bool> DeleteBranchAsync(long branchId, CancellationToken cancellationToken)
@@ -57,13 +80,13 @@ namespace SLK.BServices.Providers
             if (!branchAssignInfo.Branches.Any())
             {
                 branchAssignInfo.ErrorMessage = "Atleast 1 Assigning Branch required.";
-                branchAssignInfo.ErrorCode = 400; 
+                branchAssignInfo.ErrorCode = 400;
                 return branchAssignInfo;
             }
 
             var dto = _dtoMappers.ToDto(branchAssignInfo);
 
-            var resultdto=await _branchCommandRepository.AssignBranch(userId, dto, cancellationToken);
+            var resultdto = await _branchCommandRepository.AssignBranch(userId, dto, cancellationToken);
 
             return _dtoMappers.ToModel(resultdto);
         }

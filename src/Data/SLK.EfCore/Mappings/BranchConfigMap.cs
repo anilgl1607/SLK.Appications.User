@@ -22,6 +22,7 @@ namespace SLK.EfCore.Mappings
                 builder.Property(x => x.ContactNumber).HasColumnName("branchnumber");
                 builder.Property(x => x.IsDeleted).HasColumnName("isdeleted");
                 builder.Property(x => x.IsParent).HasColumnName("isparent");
+                builder.Property(x=>x.ParentBranchId).HasColumnName("parentbranchid");
                 builder.Property(x => x.BranchHead).HasColumnName("branchhead");
                 builder.Property(x => x.HeadEmail).HasColumnName("contactemail");
                 builder.Property(x => x.HeadContactNumber).HasColumnName("contactnumber");

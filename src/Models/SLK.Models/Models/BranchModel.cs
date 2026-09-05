@@ -13,12 +13,13 @@ namespace SLK.Models
         public string? Email { get; set; }
         public string? ContactNumber { get; set; }
         public bool IsParent { get; set; }
+        public long ParentBranchId { get; set; }
         public string? BranchHead { get; set; } // Note: keeping spelling as per entity
         public string? HeadEmail { get; set; }
-        public string? HeadContactNumber { get; set; }        
+        public string? HeadContactNumber { get; set; }
     }
 
-    public class BranchAssignInfo:CommonErrorModel
+    public class BranchAssignInfo : CommonErrorModel
     {
         public long UserId { get; set; }
         public IList<AssigningModel> Branches { get; set; }
@@ -42,6 +43,7 @@ namespace SLK.Models
         public string? Code { get; set; }
         public string? Name { get; set; }
         public string? Email { get; set; }
+        public bool IsParent { get; set; }
         public string? ContactNumber { get; set; }
         public string? BranchHead { get; set; }
     }
