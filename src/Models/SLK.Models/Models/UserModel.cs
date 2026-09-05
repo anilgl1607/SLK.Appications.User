@@ -19,7 +19,7 @@ namespace SLK.Models
 
         [Required]
         public DateTime Dob { get; set; }
-
+        public bool IsDeleted { get; set; }
         public long RoleId { get; set; }
 
         [Required]
@@ -41,20 +41,16 @@ namespace SLK.Models
     {
         public long Id { get; set; }
 
-        [Required]
         public string? LoginUserId { get; set; }
 
         public long UserLoginId { get; set; }
 
-        [Range(1, long.MaxValue)]
         public long RoleId { get; set; }
 
-        [Required]
         public string? HashedPassword { get; set; }
 
         public bool IsLocked { get; set; }
 
-        [Required]
         public DateTime PasswordExpiry { get; set; }
     }
 

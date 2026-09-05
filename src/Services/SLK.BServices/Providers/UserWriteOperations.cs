@@ -23,39 +23,65 @@ namespace SLK.Services.Operations.Providers
 
         public async Task<UserModel> AddUserAsync(UserModel user, CancellationToken cancellationToken = default)
         {
-            // Map UserModel -> UserDto
-            var userDto = _dtoMappers.ToDto(user);
-            userDto?.UserLogin?.HashedPassword = _authService.HashPassword(userDto?.UserLogin?.HashedPassword ?? string.Empty);
-            userDto?.UserLogin?.PasswordExpiry = DateTime.Now.AddDays(60);
-            // Save via UserCommandRepository (which maps UserDto -> UserEntity using IEntityMapper)
-            if (userDto != null && userDto.UserLogin != null)
+            if (user == null)
             {
-                var savedUserDto = await _userCommandRepository.AddUserAsync(userDto, cancellationToken);
-                // Map returned UserDto -> UserModel
-                return _dtoMappers.ToModel(savedUserDto);
-            }
-            else
-            {
-                user.ErrorMessage = "User or User Login request should not null";
-                user.ErrorCode = 400;
-                return user;
+                return new UserModel
+                {
+                    ErrorCode = 400,
+                    ErrorMessage = "User or User Login request should not null"
+                };
             }
 
+            try
+            {
+                // Map UserModel -> UserDto
+                var userDto = _dtoMappers.ToDto(user);
+                userDto?.UserLogin?.HashedPassword = _authService.HashPassword(userDto?.UserLogin?.HashedPassword ?? string.Empty);
+                userDto?.UserLogin?.PasswordExpiry = DateTime.Now.AddDays(60);
+                // Save via UserCommandRepository (which maps UserDto -> UserEntity using IEntityMapper)
+                if (userDto != null && userDto.UserLogin != null)
+                {
+                    var savedUserDto = await _userCommandRepository.AddUserAsync(userDto, cancellationToken);
+                    // Map returned UserDto -> UserModel
+                    return _dtoMappers.ToModel(savedUserDto);
+                }
+                else
+                {
+                    user.ErrorMessage = "User or User Login request should not null";
+                    user.ErrorCode = 400;
+                    return user;
+                }
+            }
+            catch (InvalidOperationException ex)
+            {
+                user.ErrorCode = 400;
+                user.ErrorMessage = ex.Message;
+                return user;
+            }
         }
 
         public async Task<UserModel> UpdateUserAsync(UserModel user, CancellationToken cancellationToken = default)
         {
-            if (user != null)
+            if (user == null)
+            {
+                return new UserModel
+                {
+                    ErrorCode = 400,
+                    ErrorMessage = "User or User Login request should not null"
+                };
+            }
+
+            try
             {
                 var userDto = _dtoMappers.ToDto(user);
                 var updatedUserDto = await _userCommandRepository.UpdateUserAsync(userDto, cancellationToken);
                 return _dtoMappers.ToModel(updatedUserDto);
             }
-            else
+            catch (InvalidOperationException ex)
             {
-                user?.ErrorMessage = "User or User Login request should not null";
-                user?.ErrorCode = 400;
-                return user!;
+                user.ErrorCode = 400;
+                user.ErrorMessage = ex.Message;
+                return user;
             }
         }
 

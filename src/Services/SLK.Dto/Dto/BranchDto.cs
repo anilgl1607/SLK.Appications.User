@@ -11,6 +11,7 @@ namespace SLK.Dto
         public string? Email { get; set; }
         public string? ContactNumber { get; set; }
         public bool IsParent { get; set; }
+        public long ParentBranchId { get; set; }
         public string? BranchHead { get; set; }
         public string? HeadEmail { get; set; }
         public string? HeadContactNumber { get; set; }

@@ -30,6 +30,28 @@ namespace SLK.DataAccess.Repositories.Providers
         {
             await UseWriterContextAsync(async ctx =>
             {
+                var trimmedEmail = userDto.Email?.Trim() ?? string.Empty;
+                var trimmedContactNumber = userDto.ContactNumber?.Trim() ?? string.Empty;
+                var trimmedUsername = userDto.UserLogin?.LoginUserId?.Trim() ?? string.Empty;
+
+                if (!string.IsNullOrEmpty(trimmedEmail) &&
+                    await ctx.Users.AsNoTracking().AnyAsync(u => !u.IsDeleted && u.Email != null && u.Email.ToLower() == trimmedEmail.ToLower(), cancellationToken))
+                {
+                    throw new InvalidOperationException("Already user exists with same email");
+                }
+
+                if (!string.IsNullOrEmpty(trimmedContactNumber) &&
+                    await ctx.Users.AsNoTracking().AnyAsync(u => !u.IsDeleted && u.ContactNumber != null && u.ContactNumber == trimmedContactNumber, cancellationToken))
+                {
+                    throw new InvalidOperationException("Already user exists with same contact number");
+                }
+
+                if (!string.IsNullOrEmpty(trimmedUsername) &&
+                    await ctx.UserLogins.AsNoTracking().AnyAsync(ul => ul.userLoginId != null && ul.userLoginId.ToLower() == trimmedUsername.ToLower(), cancellationToken))
+                {
+                    throw new InvalidOperationException("Already user exists with same username");
+                }
+
                 var userLoginDto = userDto.UserLogin;
                 var userEntity = _entityMapper.ToEntity(userDto);
 
@@ -69,6 +91,28 @@ namespace SLK.DataAccess.Repositories.Providers
                     throw new KeyNotFoundException($"User with id {userDto.Id} was not found.");
                 }
 
+                var trimmedEmail = userDto.Email?.Trim() ?? string.Empty;
+                var trimmedContactNumber = userDto.ContactNumber?.Trim() ?? string.Empty;
+                var trimmedUsername = userDto.UserLogin?.LoginUserId?.Trim() ?? string.Empty;
+
+                if (!string.IsNullOrEmpty(trimmedEmail) &&
+                    await ctx.Users.AsNoTracking().AnyAsync(u => !u.IsDeleted && u.Id != userDto.Id && u.Email != null && u.Email.ToLower() == trimmedEmail.ToLower(), cancellationToken))
+                {
+                    throw new InvalidOperationException("Already user exists with same email");
+                }
+
+                if (!string.IsNullOrEmpty(trimmedContactNumber) &&
+                    await ctx.Users.AsNoTracking().AnyAsync(u => !u.IsDeleted && u.Id != userDto.Id && u.ContactNumber != null && u.ContactNumber == trimmedContactNumber, cancellationToken))
+                {
+                    throw new InvalidOperationException("Already user exists with same contact number");
+                }
+
+                if (!string.IsNullOrEmpty(trimmedUsername) &&
+                    await ctx.UserLogins.AsNoTracking().AnyAsync(ul => ul.UserId != userDto.Id && ul.userLoginId != null && ul.userLoginId.ToLower() == trimmedUsername.ToLower(), cancellationToken))
+                {
+                    throw new InvalidOperationException("Already user exists with same username");
+                }
+
                 userEntity.FirstName = userDto.FirstName;
                 userEntity.LastName = userDto.LastName;
                 userEntity.Email = userDto.Email;
@@ -77,6 +121,12 @@ namespace SLK.DataAccess.Repositories.Providers
                 userEntity.Address = userDto.Address;
                 userEntity.Status = userDto.Status;
                 userEntity.BranchId = userDto.BranchId;
+                userEntity.IsDeleted = userDto.IsDeleted;
+                if (userDto.RoleId > 0)
+                {
+                    userEntity.RoleId = userDto.RoleId;
+                }
+                userEntity.UpdatedOn = DateTime.Now;
 
                 await ctx.SaveChangesAsync(cancellationToken);
 

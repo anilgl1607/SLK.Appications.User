@@ -30,12 +30,39 @@ namespace SLK.DataAccess.Providers
         {
             await UseWriterContextAsync(async (ctx) =>
             {
+                var trimmedName = roleDto.Name?.Trim() ?? string.Empty;
+                var trimmedCode = roleDto.Code?.Trim() ?? string.Empty;
+
+                var conflictingRoles = await ctx.Roles.AsNoTracking()
+                    .Where(r => !r.IsDeleted &&
+                        (r.Rank == roleDto.Rank ||
+                         (!string.IsNullOrEmpty(trimmedName) && r.Name != null && r.Name.ToLower() == trimmedName.ToLower()) ||
+                         (!string.IsNullOrEmpty(trimmedCode) && r.Code != null && r.Code.ToLower() == trimmedCode.ToLower())))
+                    .ToListAsync(cancellationToken);
+
+                if (conflictingRoles.Any(r => r.Rank == roleDto.Rank))
+                {
+                    throw new InvalidOperationException("Already role exists with same rank");
+                }
+
+                if (!string.IsNullOrEmpty(trimmedName) &&
+                    conflictingRoles.Any(r => !string.IsNullOrEmpty(r.Name) && string.Equals(r.Name.Trim(), trimmedName, StringComparison.OrdinalIgnoreCase)))
+                {
+                    throw new InvalidOperationException("Already role exists with same name");
+                }
+
+                if (!string.IsNullOrEmpty(trimmedCode) &&
+                    conflictingRoles.Any(r => !string.IsNullOrEmpty(r.Code) && string.Equals(r.Code.Trim(), trimmedCode, StringComparison.OrdinalIgnoreCase)))
+                {
+                    throw new InvalidOperationException("Already role exists with same code");
+                }
+
                 var roleEntity = _entityMapper.ToEntity(roleDto);
 
                 await ctx.Roles.AddAsync(roleEntity, cancellationToken);
                 await ctx.SaveChangesAsync(cancellationToken);
 
-                roleDto.Id=roleEntity.Id;
+                roleDto.Id = roleEntity.Id;
 
             }, true);
             return roleDto;
@@ -51,10 +78,39 @@ namespace SLK.DataAccess.Providers
                     throw new KeyNotFoundException($"Role with ID {roleDto.Id} was not found.");
                 }
 
+                var trimmedName = roleDto.Name?.Trim() ?? string.Empty;
+                var trimmedCode = roleDto.Code?.Trim() ?? string.Empty;
+
+                var conflictingRoles = await ctx.Roles.AsNoTracking()
+                    .Where(r => !r.IsDeleted && r.Id != roleDto.Id &&
+                        (r.Rank == roleDto.Rank ||
+                         (!string.IsNullOrEmpty(trimmedName) && r.Name != null && r.Name.ToLower() == trimmedName.ToLower()) ||
+                         (!string.IsNullOrEmpty(trimmedCode) && r.Code != null && r.Code.ToLower() == trimmedCode.ToLower())))
+                    .ToListAsync(cancellationToken);
+
+                if (conflictingRoles.Any(r => r.Rank == roleDto.Rank))
+                {
+                    throw new InvalidOperationException("Already role exists with same rank");
+                }
+
+                if (!string.IsNullOrEmpty(trimmedName) &&
+                    conflictingRoles.Any(r => !string.IsNullOrEmpty(r.Name) && string.Equals(r.Name.Trim(), trimmedName, StringComparison.OrdinalIgnoreCase)))
+                {
+                    throw new InvalidOperationException("Already role exists with same name");
+                }
+
+                if (!string.IsNullOrEmpty(trimmedCode) &&
+                    conflictingRoles.Any(r => !string.IsNullOrEmpty(r.Code) && string.Equals(r.Code.Trim(), trimmedCode, StringComparison.OrdinalIgnoreCase)))
+                {
+                    throw new InvalidOperationException("Already role exists with same code");
+                }
+
                 existingRole.Code = roleDto.Code;
                 existingRole.Name = roleDto.Name;
                 existingRole.Description = roleDto.Description;
                 existingRole.Rank = roleDto.Rank;
+                existingRole.UpdatedOn = DateTime.Now;
+                existingRole.IsDeleted = roleDto.IsDeleted;
 
                 ctx.Roles.Update(existingRole);
                 await ctx.SaveChangesAsync(cancellationToken);

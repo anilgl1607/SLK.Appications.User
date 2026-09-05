@@ -32,6 +32,27 @@ namespace SLK.DataAccess.Providers
             BranchDto result = null!;
             await UseWriterContextAsync(async (ctx) =>
             {
+                var trimmedName = branchDto.Name?.Trim() ?? string.Empty;
+                var trimmedCode = branchDto.Code?.Trim() ?? string.Empty;
+
+                var conflictingBranches = await ctx.Branches.AsNoTracking()
+                    .Where(b => !b.IsDeleted &&
+                        ((!string.IsNullOrEmpty(trimmedCode) && b.Code != null && b.Code.ToLower() == trimmedCode.ToLower()) ||
+                         (!string.IsNullOrEmpty(trimmedName) && b.Name != null && b.Name.ToLower() == trimmedName.ToLower())))
+                    .ToListAsync(cancellationToken);
+
+                if (!string.IsNullOrEmpty(trimmedCode) &&
+                    conflictingBranches.Any(b => !string.IsNullOrEmpty(b.Code) && string.Equals(b.Code.Trim(), trimmedCode, StringComparison.OrdinalIgnoreCase)))
+                {
+                    throw new InvalidOperationException("Already branch exists with same code");
+                }
+
+                if (!string.IsNullOrEmpty(trimmedName) &&
+                    conflictingBranches.Any(b => !string.IsNullOrEmpty(b.Name) && string.Equals(b.Name.Trim(), trimmedName, StringComparison.OrdinalIgnoreCase)))
+                {
+                    throw new InvalidOperationException("Already branch exists with same name");
+                }
+
                 var branchEntity = _entityMapper.ToEntity(branchDto);
 
                 await ctx.Branches.AddAsync(branchEntity, cancellationToken);
@@ -49,27 +70,47 @@ namespace SLK.DataAccess.Providers
             await UseWriterContextAsync(async (ctx) =>
             {
                 var existingBranch = await ctx.Branches.FirstOrDefaultAsync(b => b.Id == branchDto.Id && !b.IsDeleted, cancellationToken);
-                if (existingBranch != null)
-                {
-                    existingBranch.Code = branchDto.Code;
-                    existingBranch.Name = branchDto.Name;
-                    existingBranch.Address = branchDto.Address;
-                    existingBranch.Email = branchDto.Email;
-                    existingBranch.ContactNumber = branchDto.ContactNumber;
-                    existingBranch.IsParent = branchDto.IsParent;
-                    existingBranch.BranchHead = branchDto.BranchHead;
-                    existingBranch.HeadEmail = branchDto.HeadEmail;
-                    existingBranch.HeadContactNumber = branchDto.HeadContactNumber;
-
-                    ctx.Branches.Update(existingBranch);
-                    await ctx.SaveChangesAsync(cancellationToken);
-
-                    result = _entityMapper.ToDto(existingBranch);
-                }
-                else
+                if (existingBranch == null)
                 {
                     throw new KeyNotFoundException($"Branch with ID {branchDto.Id} not found or is deleted.");
                 }
+
+                var trimmedName = branchDto.Name?.Trim() ?? string.Empty;
+                var trimmedCode = branchDto.Code?.Trim() ?? string.Empty;
+
+                var conflictingBranches = await ctx.Branches.AsNoTracking()
+                    .Where(b => !b.IsDeleted && b.Id != branchDto.Id &&
+                        ((!string.IsNullOrEmpty(trimmedCode) && b.Code != null && b.Code.ToLower() == trimmedCode.ToLower()) ||
+                         (!string.IsNullOrEmpty(trimmedName) && b.Name != null && b.Name.ToLower() == trimmedName.ToLower())))
+                    .ToListAsync(cancellationToken);
+
+                if (!string.IsNullOrEmpty(trimmedCode) &&
+                    conflictingBranches.Any(b => !string.IsNullOrEmpty(b.Code) && string.Equals(b.Code.Trim(), trimmedCode, StringComparison.OrdinalIgnoreCase)))
+                {
+                    throw new InvalidOperationException("Already branch exists with same code");
+                }
+
+                if (!string.IsNullOrEmpty(trimmedName) &&
+                    conflictingBranches.Any(b => !string.IsNullOrEmpty(b.Name) && string.Equals(b.Name.Trim(), trimmedName, StringComparison.OrdinalIgnoreCase)))
+                {
+                    throw new InvalidOperationException("Already branch exists with same name");
+                }
+
+                existingBranch.Code = branchDto.Code;
+                existingBranch.Name = branchDto.Name;
+                existingBranch.Address = branchDto.Address;
+                existingBranch.Email = branchDto.Email;
+                existingBranch.ContactNumber = branchDto.ContactNumber;
+                existingBranch.IsParent = branchDto.IsParent;
+                existingBranch.BranchHead = branchDto.BranchHead;
+                existingBranch.HeadEmail = branchDto.HeadEmail;
+                existingBranch.HeadContactNumber = branchDto.HeadContactNumber;
+                existingBranch.UpdatedOn = DateTime.Now;
+
+                ctx.Branches.Update(existingBranch);
+                await ctx.SaveChangesAsync(cancellationToken);
+
+                result = _entityMapper.ToDto(existingBranch);
             }, true);
             return result;
         }
@@ -96,32 +137,81 @@ namespace SLK.DataAccess.Providers
         {
             await UseWriterContextAsync(async (ctx) =>
             {
-                var entities = _entityMapper.ToEntityList(assignDto.Branches);
-
-                var userLogin = await ctx.UserLogins.FirstOrDefaultAsync(u => u.UserId == userId || u.Id == userId, cancellationToken);
+                var userLogin = await ctx.UserLogins.AsNoTracking().FirstOrDefaultAsync(u => u.UserId == userId || u.Id == userId, cancellationToken);
                 if (userLogin == null)
                 {
                     throw new KeyNotFoundException($"User not found with ID: {userId}");
                 }
 
-                foreach (var entity in entities)
+                if (assignDto.Branches == null || !assignDto.Branches.Any())
                 {
-                    var branchEntity = await ctx.Branches.SingleOrDefaultAsync(b => b.Id == entity.BranchId, cancellationToken);
-                    if (branchEntity == null)
+                    return;
+                }
+
+                var distinctBranches = assignDto.Branches
+                    .GroupBy(b => b.BranchId)
+                    .Select(g => g.Last())
+                    .ToList();
+
+                var branchIds = distinctBranches.Select(b => b.BranchId).ToList();
+                var existingBranches = await ctx.Branches.AsNoTracking()
+                    .Where(b => branchIds.Contains(b.Id) && !b.IsDeleted)
+                    .Select(b => b.Id)
+                    .ToListAsync(cancellationToken);
+
+                foreach (var branchId in branchIds)
+                {
+                    if (!existingBranches.Contains(branchId))
                     {
-                        throw new KeyNotFoundException($"Branch not found with Branch Id: {entity.BranchId}");
-                    }
-                    entity.Id = 0;
-                    entity.UserId = userLogin.Id;
-                    if (entity.AssignedOn == default)
-                    {
-                        entity.AssignedOn = DateTime.Now;
+                        throw new KeyNotFoundException($"Branch not found with Branch Id: {branchId}");
                     }
                 }
-                await ctx.BranchAssignings.AddRangeAsync(entities, cancellationToken);
+
+                var existingAssignments = await ctx.BranchAssignings
+                    .Where(b => b.UserId == userLogin.Id)
+                    .ToListAsync(cancellationToken);
+
+                // Unassign / remove any branches not present in the incoming request
+                var toRemove = existingAssignments.Where(ea => !branchIds.Contains(ea.BranchId)).ToList();
+                if (toRemove.Count > 0)
+                {
+                    ctx.BranchAssignings.RemoveRange(toRemove);
+                }
+
+                var resultEntities = new List<BranchAssigningEntity>();
+
+                foreach (var branchItem in distinctBranches)
+                {
+                    var existing = existingAssignments.FirstOrDefault(b => b.BranchId == branchItem.BranchId);
+                    if (existing != null)
+                    {
+                        existing.AssignedOn = branchItem.AssignedOn == default ? DateTime.Now : branchItem.AssignedOn;
+                        existing.UpdatedOn = DateTime.Now;
+                        resultEntities.Add(existing);
+                    }
+                    else
+                    {
+                        var newEntity = new BranchAssigningEntity
+                        {
+                            UserId = userLogin.Id,
+                            BranchId = branchItem.BranchId,
+                            AssignedOn = branchItem.AssignedOn == default ? DateTime.Now : branchItem.AssignedOn,
+                            CreatedOn = DateTime.Now,
+                            UpdatedOn = DateTime.Now
+                        };
+                        await ctx.BranchAssignings.AddAsync(newEntity, cancellationToken);
+                        resultEntities.Add(newEntity);
+                    }
+                }
+
                 await ctx.SaveChangesAsync(cancellationToken);
 
-                assignDto.Branches = _entityMapper.ToDtoList(entities);
+                assignDto.Branches = resultEntities.Select(e => new AssigningDto
+                {
+                    Id = e.Id,
+                    BranchId = e.BranchId,
+                    AssignedOn = e.AssignedOn
+                }).ToList();
 
             }, true);
 

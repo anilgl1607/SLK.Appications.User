@@ -22,26 +22,50 @@ namespace SLK.BServices.Providers
         {
             if (roleModel == null)
             {
-                roleModel?.ErrorCode = 400;
-                roleModel?.ErrorMessage = "Role request can not null.";
-                return roleModel!;
+                return new RoleModel
+                {
+                    ErrorCode = 400,
+                    ErrorMessage = "Role request can not null."
+                };
             }
-            var dto = _dtoMappers.ToDto(roleModel);
-            var resultDto = await _roleCommandRepository.AddRoleAsync(dto, cancellationToken);
-            return _dtoMappers.ToModel(resultDto);
+
+            try
+            {
+                var dto = _dtoMappers.ToDto(roleModel);
+                var resultDto = await _roleCommandRepository.AddRoleAsync(dto, cancellationToken);
+                return _dtoMappers.ToModel(resultDto);
+            }
+            catch (InvalidOperationException ex)
+            {
+                roleModel.ErrorCode = 400;
+                roleModel.ErrorMessage = ex.Message;
+                return roleModel;
+            }
         }
 
         public async Task<RoleModel> UpdateRoleAsync(RoleModel roleModel, CancellationToken cancellationToken)
         {
             if (roleModel == null)
             {
-                roleModel?.ErrorCode = 400;
-                roleModel?.ErrorMessage = "Role request can not null.";
-                return roleModel!;
+                return new RoleModel
+                {
+                    ErrorCode = 400,
+                    ErrorMessage = "Role request can not null."
+                };
             }
-            var dto = _dtoMappers.ToDto(roleModel);
-            var resultDto = await _roleCommandRepository.UpdateRoleAsync(dto, cancellationToken);
-            return resultDto != null ? _dtoMappers.ToModel(resultDto) : null!;
+
+            try
+            {
+                var dto = _dtoMappers.ToDto(roleModel);
+                var resultDto = await _roleCommandRepository.UpdateRoleAsync(dto, cancellationToken);
+                return resultDto != null ? _dtoMappers.ToModel(resultDto) : null!;
+            }
+            catch (InvalidOperationException ex)
+            {
+                roleModel.ErrorCode = 400;
+                roleModel.ErrorMessage = ex.Message;
+                return roleModel;
+            }
         }
 
         public async Task<bool> DeleteRoleAsync(long roleId, CancellationToken cancellationToken)

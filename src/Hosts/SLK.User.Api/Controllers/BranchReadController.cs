@@ -80,7 +80,7 @@ namespace SLK.User.Api.Controllers
         }
 
         [HttpGet("branch")]
-        [ProducesResponseType(typeof(IList<SearchBranchResultModel>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(IList<BranchModel>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> GetAllBranches(CancellationToken cancellationToken = default)
         {
@@ -97,7 +97,7 @@ namespace SLK.User.Api.Controllers
         }
 
         [HttpGet("branch/user/{userId:long}")]
-        [ProducesResponseType(typeof(IList<SearchBranchResultModel>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(IList<BranchModel>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> GetBranchesByUserId(long userId, CancellationToken cancellationToken = default)
