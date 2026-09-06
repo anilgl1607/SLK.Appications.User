@@ -34,6 +34,7 @@ namespace SLK.DataAccess.MappingProfiles
         [MapperIgnoreSource(nameof(UserLoginEntity.UpdatedBy))]
         [MapperIgnoreSource(nameof(UserLoginEntity.UpdatedOn))]
         [MapperIgnoreSource(nameof(UserLoginEntity.FailedLoginAttempts))]
+        [MapperIgnoreTarget(nameof(UserLoginDto.Email))]
         public partial UserLoginDto ToDto(UserLoginEntity userLoginEntity);
 
         [MapProperty(nameof(UserLoginDto.UserLoginName), nameof(UserLoginEntity.UserLoginName))]
@@ -42,6 +43,7 @@ namespace SLK.DataAccess.MappingProfiles
         [MapperIgnoreTarget(nameof(UserLoginEntity.UpdatedBy))]
         [MapperIgnoreTarget(nameof(UserLoginEntity.UpdatedOn))]
         [MapperIgnoreTarget(nameof(UserLoginEntity.FailedLoginAttempts))]
+        [MapperIgnoreSource(nameof(UserLoginDto.Email))]
         public partial UserLoginEntity ToEntity(UserLoginDto userLoginDto);
 
         [MapperIgnoreTarget(nameof(RoleEntity.CreatedBy))]
