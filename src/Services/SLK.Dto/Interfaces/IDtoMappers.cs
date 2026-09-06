@@ -8,8 +8,6 @@ namespace SLK.Dto.Interfaces
     {
         UserModel ToModel(UserDto userDto);
         UserDto ToDto(UserModel userModel);
-        UserLoginModel? ToModel(UserLoginDto? userLoginDto);
-        UserLoginDto? ToDto(UserLoginModel? userLoginModel);
 
         SearchUserResultModel ToModel(SearchUserResultDto dto);
         SearchUserResultDto ToDto(SearchUserResultModel model);

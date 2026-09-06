@@ -10,5 +10,7 @@ namespace SLK.DataAccess.Contracts
         Task<UserLoginDto?> GetLoginDataAsync(string loginUserId, CancellationToken cancellationToken);
         Task<IEnumerable<int>> GetMenuPermissionsAsync(long userId, long roleId, CancellationToken cancellationToken);
         Task<bool> UnlockUserAsync(string loginUserId, CancellationToken cancellationToken);
+        Task<bool> RecordFailedLoginAttemptAsync(string userLoginName, CancellationToken cancellationToken);
+        Task<bool> ResetFailedLoginAttemptsAsync(string userLoginName, CancellationToken cancellationToken);
     }
 }

@@ -9,12 +9,13 @@ namespace SLK.Dto
         public string? Name { get; set; }
         public string? Address { get; set; }
         public string? Email { get; set; }
-        public string? ContactNumber { get; set; }
+        public string? BranchContactNumber { get; set; }
         public bool IsParent { get; set; }
         public long ParentBranchId { get; set; }
-        public string? BranchHead { get; set; }
+        public string? BranchHeadName { get; set; }
         public string? HeadEmail { get; set; }
         public string? HeadContactNumber { get; set; }
+        public int Status { get; set; }
     }
 
     public class BranchAssignDto : CommonErrorModel
@@ -30,7 +31,7 @@ namespace SLK.Dto
 
     public class AssigningDto
     {
-        public long Id { get; set; }
+        public long AssignmentId { get; set; }
         public long BranchId { get; set; }
         public DateTime AssignedOn { get; set; }
     }
@@ -41,8 +42,10 @@ namespace SLK.Dto
         public string? Code { get; set; }
         public string? Name { get; set; }
         public string? Email { get; set; }
-        public string? ContactNumber { get; set; }
-        public string? BranchHead { get; set; }
+        public string? BranchContactNumber { get; set; }
+        public string? BranchHeadName { get; set; }
+        public bool IsParent { get; set; }
+        public string? PraentBranchName { get; set; }
     }
 }
 

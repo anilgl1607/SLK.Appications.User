@@ -15,6 +15,6 @@ namespace SLK.EfCore.Entities
         public string? BranchHead { get; set; }
         public string? HeadEmail { get; set; }
         public string? HeadContactNumber { get; set; }
-        public bool IsDeleted { get; set; }
+        public int Status { get; set; }
     }
 }

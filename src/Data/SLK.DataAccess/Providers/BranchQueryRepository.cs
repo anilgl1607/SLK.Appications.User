@@ -33,7 +33,7 @@ namespace SLK.DataAccess.Repositories.Providers
             await UseReaderContextAsync(async ctx =>
             {
                 var branchEntity = await ctx.Branches.AsNoTracking()
-                    .FirstOrDefaultAsync(b => b.Id == id && !b.IsDeleted, cancellationToken);
+                    .FirstOrDefaultAsync(b => b.Id == id && b.Status == 0, cancellationToken);
 
                 if (branchEntity != null)
                 {
@@ -66,15 +66,15 @@ namespace SLK.DataAccess.Repositories.Providers
             await UseReaderContextAsync(async (ctx) =>
             {
                 var query = from b in ctx.Branches.AsNoTracking()
-                            where !b.IsDeleted
+                            where b.Status == 0
                             select new SearchBranchResultDto
                             {
                                 Id = b.Id,
                                 Code = b.Code,
                                 Name = b.Name,
                                 Email = b.Email,
-                                ContactNumber = b.ContactNumber,
-                                BranchHead = b.BranchHead
+                                BranchContactNumber = b.ContactNumber,
+                                BranchHeadName = b.BranchHead
                             };
 
                 var filterResults = ExpressionBuilder.GenerateQuery<SearchBranchResultDto>(requestDto.FilterGroups!, null!);
@@ -108,16 +108,13 @@ namespace SLK.DataAccess.Repositories.Providers
             await UseReaderContextAsync(async ctx =>
             {
                 result = await ctx.Branches.AsNoTracking()
-                    .Where(b => !b.IsDeleted)
+                    .Where(b => b.Status == 0)
                     .Select(b => new BranchDto
                     {
                         Id = b.Id,
                         Code = b.Code,
                         Name = b.Name,
-                        Email = b.Email,
-                        ContactNumber = b.ContactNumber,
-                        BranchHead = b.BranchHead,
-                        IsParent = b.IsParent,
+                        Email = b.Email
                     })
                     .ToListAsync(cancellationToken);
             });
@@ -137,15 +134,17 @@ namespace SLK.DataAccess.Repositories.Providers
 
                 result = await (from b in ctx.Branches.AsNoTracking()
                                 join a in ctx.BranchAssignings.AsNoTracking() on b.Id equals a.BranchId
-                                where !b.IsDeleted && a.UserId == userLogin.Id
+                                where b.Status == 0 && a.UserId == userLogin.Id
                                 select new BranchDto
                                 {
                                     Id = b.Id,
                                     Code = b.Code,
                                     Name = b.Name,
                                     Email = b.Email,
-                                    ContactNumber = b.ContactNumber,
-                                    BranchHead = b.BranchHead
+                                    Address = b.Address,
+                                    IsParent = b.IsParent,
+                                    BranchContactNumber = b.ContactNumber,
+                                    BranchHeadName = b.BranchHead
                                 }).ToListAsync(cancellationToken);
             });
             return result;

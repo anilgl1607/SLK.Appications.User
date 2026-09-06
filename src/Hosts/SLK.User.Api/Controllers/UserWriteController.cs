@@ -175,9 +175,16 @@ namespace SLK.User.Api.Controllers
 
             try
             {
-                var success = await _writeOperations.ChangePasswordAsync(id, model, cancellationToken);
-                if (success) return StatusCode(StatusCodes.Status200OK, "User password changed successfully");
-                return StatusCode(StatusCodes.Status404NotFound, $"User Login with ID {id} was not found.");
+                var response = await _writeOperations.ChangePasswordAsync(id, model, cancellationToken);
+                if(response.model.ErrorCode>0)
+                {
+                    return StatusCode(response.model.ErrorCode, response.model.ErrorMessage);
+                }
+                if (!response.isSuccess)
+                {
+                    return StatusCode(StatusCodes.Status404NotFound, $"User with ID {id} was not found or old password is incorrect.");
+                }
+                else return StatusCode(StatusCodes.Status200OK, "User password changed successfully");
             }
             catch (Exception e)
             {

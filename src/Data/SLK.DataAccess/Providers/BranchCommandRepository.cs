@@ -36,7 +36,7 @@ namespace SLK.DataAccess.Providers
                 var trimmedCode = branchDto.Code?.Trim() ?? string.Empty;
 
                 var conflictingBranches = await ctx.Branches.AsNoTracking()
-                    .Where(b => !b.IsDeleted &&
+                    .Where(b => b.Status==0 &&
                         ((!string.IsNullOrEmpty(trimmedCode) && b.Code != null && b.Code.ToLower() == trimmedCode.ToLower()) ||
                          (!string.IsNullOrEmpty(trimmedName) && b.Name != null && b.Name.ToLower() == trimmedName.ToLower())))
                     .ToListAsync(cancellationToken);
@@ -69,7 +69,7 @@ namespace SLK.DataAccess.Providers
             BranchDto result = null!;
             await UseWriterContextAsync(async (ctx) =>
             {
-                var existingBranch = await ctx.Branches.FirstOrDefaultAsync(b => b.Id == branchDto.Id && !b.IsDeleted, cancellationToken);
+                var existingBranch = await ctx.Branches.FirstOrDefaultAsync(b => b.Id == branchDto.Id, cancellationToken);
                 if (existingBranch == null)
                 {
                     throw new KeyNotFoundException($"Branch with ID {branchDto.Id} not found or is deleted.");
@@ -79,7 +79,7 @@ namespace SLK.DataAccess.Providers
                 var trimmedCode = branchDto.Code?.Trim() ?? string.Empty;
 
                 var conflictingBranches = await ctx.Branches.AsNoTracking()
-                    .Where(b => !b.IsDeleted && b.Id != branchDto.Id &&
+                    .Where(b => b.Status == 0 && b.Id != branchDto.Id &&
                         ((!string.IsNullOrEmpty(trimmedCode) && b.Code != null && b.Code.ToLower() == trimmedCode.ToLower()) ||
                          (!string.IsNullOrEmpty(trimmedName) && b.Name != null && b.Name.ToLower() == trimmedName.ToLower())))
                     .ToListAsync(cancellationToken);
@@ -100,12 +100,13 @@ namespace SLK.DataAccess.Providers
                 existingBranch.Name = branchDto.Name;
                 existingBranch.Address = branchDto.Address;
                 existingBranch.Email = branchDto.Email;
-                existingBranch.ContactNumber = branchDto.ContactNumber;
+                existingBranch.ContactNumber = branchDto.BranchContactNumber;
                 existingBranch.IsParent = branchDto.IsParent;
-                existingBranch.BranchHead = branchDto.BranchHead;
+                existingBranch.BranchHead = branchDto.BranchHeadName;
                 existingBranch.HeadEmail = branchDto.HeadEmail;
                 existingBranch.HeadContactNumber = branchDto.HeadContactNumber;
                 existingBranch.UpdatedOn = DateTime.Now;
+                existingBranch.Status = branchDto.Status;
 
                 ctx.Branches.Update(existingBranch);
                 await ctx.SaveChangesAsync(cancellationToken);
@@ -120,10 +121,10 @@ namespace SLK.DataAccess.Providers
             bool result = false;
             await UseWriterContextAsync(async (ctx) =>
             {
-                var branchEntity = await ctx.Branches.FirstOrDefaultAsync(b => b.Id == branchId && !b.IsDeleted, cancellationToken);
+                var branchEntity = await ctx.Branches.FirstOrDefaultAsync(b => b.Id == branchId && b.Status == 0, cancellationToken);
                 if (branchEntity != null)
                 {
-                    branchEntity.IsDeleted = true;
+                    branchEntity.Status = 1; // Mark as deleted
                     ctx.Branches.Update(branchEntity);
                     await ctx.SaveChangesAsync(cancellationToken);
                     result = true;
@@ -155,7 +156,7 @@ namespace SLK.DataAccess.Providers
 
                 var branchIds = distinctBranches.Select(b => b.BranchId).ToList();
                 var existingBranches = await ctx.Branches.AsNoTracking()
-                    .Where(b => branchIds.Contains(b.Id) && !b.IsDeleted)
+                    .Where(b => branchIds.Contains(b.Id) && b.Status == 0)
                     .Select(b => b.Id)
                     .ToListAsync(cancellationToken);
 
@@ -208,7 +209,7 @@ namespace SLK.DataAccess.Providers
 
                 assignDto.Branches = resultEntities.Select(e => new AssigningDto
                 {
-                    Id = e.Id,
+                    AssignmentId = e.Id,
                     BranchId = e.BranchId,
                     AssignedOn = e.AssignedOn
                 }).ToList();

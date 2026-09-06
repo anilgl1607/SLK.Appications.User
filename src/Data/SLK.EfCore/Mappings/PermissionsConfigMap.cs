@@ -18,6 +18,7 @@ namespace SLK.EfCore.Mappings
                 builder.ToTable("permissions");
                 builder.HasKey(x => x.Id);
 
+                builder.Property(x => x.Id).HasColumnName("permissionsid");
                 builder.Property(x => x.ParentId).HasColumnName("parentid");
                 builder.Property(x => x.Code).HasColumnName("code");
                 builder.Property(x => x.Name).HasColumnName("name");
@@ -31,11 +32,7 @@ namespace SLK.EfCore.Mappings
                         v => v.ToString().ToUpper(),
                         v => (PermissionTypes)Enum.Parse(typeof(PermissionTypes), v, true)
                     );
-                builder.Property(x => x.IsDeleted).HasColumnName("isdeleted");
-                builder.Property(x => x.CreatedOn).HasColumnName("createdat");
-                builder.Property(x => x.UpdatedOn).HasColumnName("updatedat");
-                builder.Ignore(x => x.CreatedBy);
-                builder.Ignore(x => x.UpdatedBy);
+                builder.Property(x => x.Status).HasColumnName("status");
             }
         }
     }

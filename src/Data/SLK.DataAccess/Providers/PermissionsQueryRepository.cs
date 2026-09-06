@@ -71,7 +71,7 @@ namespace SLK.DataAccess.Repositories.Providers
 
             var rawPermissions = await ctx.Permissions
                 .AsNoTracking()
-                .Where(p => !p.IsDeleted && allowedPermissionIds.Contains(p.Id))
+                .Where(p => p.Status==0 && allowedPermissionIds.Contains(p.Id))
                 .OrderBy(p => p.Order)
                 .ToListAsync(cancellationToken);
 
@@ -119,7 +119,7 @@ namespace SLK.DataAccess.Repositories.Providers
             await UseReaderContextAsync(async ctx =>
             {
                 var permissions = await ctx.Permissions.AsNoTracking()
-                    .Where(p => !p.IsDeleted)
+                    .Where(p => p.Status == 0)
                     .ToListAsync(cancellationToken);
 
                 result = permissions.Select(p => _entityMapper.ToDto(p)).ToList();
@@ -133,7 +133,7 @@ namespace SLK.DataAccess.Repositories.Providers
             await UseReaderContextAsync(async ctx =>
             {
                 var permission = await ctx.Permissions.AsNoTracking()
-                    .FirstOrDefaultAsync(p => p.Id == id && !p.IsDeleted, cancellationToken);
+                    .FirstOrDefaultAsync(p => p.Id == id && p.Status == 0, cancellationToken);
 
                 if (permission != null)
                 {

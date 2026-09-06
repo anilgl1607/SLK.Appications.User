@@ -11,7 +11,5 @@ namespace SLK.EfCore.Entities
         public string? IpAddress { get; set; }
         public DateTime LoginDate { get; set; }
         public DateTime LogoutDate { get; set; }
-        public bool IsLogout { get; set; }
-        public DateTime ExpiresAt { get; set; }
     }
 }

@@ -8,6 +8,5 @@ namespace SLK.Dto
     {
         public string? LoginUserId { get; set; }
         public string? Password { get; set; }
-        public long RoleId { get; set; }
     }
 }

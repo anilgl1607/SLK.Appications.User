@@ -19,7 +19,7 @@ namespace SLK.EfCore.Entities
         public string? Icon { get; set; }
         public long Order { get; set; }
         public PermissionTypes PermissionType { get; set; }
-        public bool IsDeleted { get; set; }
+        public int Status { get; set; }
 
     }
 }

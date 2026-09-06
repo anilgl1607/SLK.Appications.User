@@ -33,16 +33,25 @@ namespace SLK.DataAccess.Repositories.Providers
 
         public async Task<UserDto?> GetUserByIdAsync(long id, CancellationToken cancellationToken)
         {
-            UserDto? userDto = null;
+            UserDto userDto = null!;
             await UseReaderContextAsync(async ctx =>
             {
-                var userEntity = await ctx.Users.AsNoTracking()
-                    .FirstOrDefaultAsync(u => u.Id == id && !u.IsDeleted, cancellationToken);
-
-                if (userEntity != null)
-                {
-                    userDto = _entityMapper.ToDto(userEntity);
-                }
+                userDto = await (from u in ctx.Users.AsNoTracking()
+                                        join ul in ctx.UserLogins.AsNoTracking() on u.Id equals ul.UserId
+                                        where u.Id == id && ul.Status == 0
+                                        select new UserDto
+                                        {
+                                            Id = u.Id,
+                                            LoginUserName = ul.UserLoginName,
+                                            FirstName = u.FirstName,
+                                            LastName = u.LastName,
+                                            Email = u.Email,
+                                            ContactNumber = u.ContactNumber,
+                                            Dob = u.Dob,
+                                            Gender = u.Gender,
+                                            Address = u.Address,
+                                            RoleId = ul.RoleId                                            
+                                        }).FirstOrDefaultAsync(cancellationToken)??(UserDto)null!;
             });
             return userDto;
         }
@@ -75,12 +84,14 @@ namespace SLK.DataAccess.Repositories.Providers
                             select new SearchUserResultDto
                             {
                                 Id = u.Id,
-                                LoginIserId = ul.userLoginId,
+                                LoginUserName = ul.UserLoginName,
                                 Role = r.Name,
+                                RoleId=ul.RoleId,
                                 FirstName = u.FirstName,
                                 LastName = u.LastName,
                                 Email = u.Email,
-                                ContactNumber = u.ContactNumber
+                                ContactNumber = u.ContactNumber,
+                                Dob = u.Dob
                             };
 
                 var filterResults = ExpressionBuilder.GenerateQuery<SearchUserResultDto>(requestDto.FilterGroups!, null!);
@@ -108,16 +119,27 @@ namespace SLK.DataAccess.Repositories.Providers
             return result;
         }
 
-        public async Task<System.Collections.Generic.IList<UserDto>> GetAllUsersAsync(CancellationToken cancellationToken)
+        public async Task<IList<UserDto>> GetAllUsersAsync(CancellationToken cancellationToken)
         {
-            var result = new System.Collections.Generic.List<UserDto>();
+            var result = new List<UserDto>();
             await UseReaderContextAsync(async ctx =>
             {
-                var users = await ctx.Users.AsNoTracking()
-                    .Where(u => !u.IsDeleted)
-                    .ToListAsync(cancellationToken);
-
-                result = users.Select(u => _entityMapper.ToDto(u)).ToList();
+                result = await (from u in ctx.Users.AsNoTracking()
+                                         join ul in ctx.UserLogins.AsNoTracking() on u.Id equals ul.UserId
+                                         where ul.Status == 0
+                                         select new UserDto
+                                         {
+                                             Id = u.Id,
+                                             LoginUserName = ul.UserLoginName,
+                                             FirstName = u.FirstName,
+                                             LastName = u.LastName,
+                                             Email = u.Email,
+                                             ContactNumber = u.ContactNumber,
+                                             Dob = u.Dob,
+                                             Gender = u.Gender,
+                                             Address = u.Address,
+                                             RoleId = ul.RoleId
+                                         }).ToListAsync(cancellationToken);
             });
             return result;
         }

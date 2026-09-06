@@ -37,7 +37,7 @@ namespace SLK.DataAccess.Repositories.Providers
             await UseReaderContextAsync(async ctx =>
             {
                 var roleEntity = await ctx.Roles.AsNoTracking()
-                    .FirstOrDefaultAsync(b => b.Id == id && !b.IsDeleted, cancellationToken);
+                    .FirstOrDefaultAsync(b => b.Id == id && b.Status == 0, cancellationToken);
 
                 if (roleEntity != null)
                 {
@@ -70,7 +70,7 @@ namespace SLK.DataAccess.Repositories.Providers
             await UseReaderContextAsync(async (ctx) =>
             {
                 var query = from r in ctx.Roles.AsNoTracking()
-                            where !r.IsDeleted
+                            where r.Status == 0
                             select new SearchRoleResultDto
                             {
                                 Id = r.Id,
@@ -111,7 +111,7 @@ namespace SLK.DataAccess.Repositories.Providers
             await UseReaderContextAsync(async ctx =>
             {
                 var roles = await ctx.Roles.AsNoTracking()
-                    .Where(r => !r.IsDeleted)
+                    .Where(r => r.Status == 0)
                     .ToListAsync(cancellationToken);
 
                 result = roles.Select(r => _entityMapper.ToDto(r)).ToList();

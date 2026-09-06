@@ -65,7 +65,7 @@ namespace SLK.DataAccess.Providers
                 existingPermissions.Icon = permissionsDto.Icon;
                 existingPermissions.Order = permissionsDto.Order;
                 existingPermissions.PermissionType = (SLK.EfCore.Entities.PermissionTypes)permissionsDto.PermissionType;
-                existingPermissions.IsDeleted = permissionsDto.IsDeleted;
+                existingPermissions.Status = permissionsDto.Status;
                 existingPermissions.UpdatedOn = DateTime.Now;
 
                 ctx.Permissions.Update(existingPermissions);
@@ -82,7 +82,7 @@ namespace SLK.DataAccess.Providers
                 var permissionEntity = await ctx.Permissions.FirstOrDefaultAsync(p => p.Id == permissionId, cancellationToken);
                 if (permissionEntity != null)
                 {
-                    permissionEntity.IsDeleted = true;
+                    permissionEntity.Status = 1;
                     ctx.Permissions.Update(permissionEntity);
                     await ctx.SaveChangesAsync(cancellationToken);
                     result = true;
@@ -107,7 +107,7 @@ namespace SLK.DataAccess.Providers
 
                 if (permissionAssignDto.Permissions != null && permissionAssignDto.Permissions.Count > 0)
                 {
-                    var user = await ctx.Users.FirstOrDefaultAsync(u => u.Id == permissionAssignDto.UserId, cancellationToken);
+                    var user = await ctx.UserLogins.AsNoTracking().FirstOrDefaultAsync(ul => ul.UserId == permissionAssignDto.UserId, cancellationToken);
                     var resolvedRoleId = permissionAssignDto.RoleId > 0 ? permissionAssignDto.RoleId : (user?.RoleId ?? 1);
 
                     var newEntities = _entityMapper.ToEntityList(permissionAssignDto.Permissions);
@@ -150,8 +150,8 @@ namespace SLK.DataAccess.Providers
                     }
                     else
                     {
-                        var usersInRole = await ctx.Users
-                            .Where(u => u.RoleId == permissionAssignDto.RoleId && !u.IsDeleted)
+                        var usersInRole = await ctx.UserLogins
+                            .Where(u => u.RoleId == permissionAssignDto.RoleId && u.Status == 0)
                             .Select(u => u.Id)
                             .ToListAsync(cancellationToken);
 
