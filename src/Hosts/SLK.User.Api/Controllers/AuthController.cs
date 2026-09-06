@@ -1,5 +1,6 @@
 using Asp.Versioning;
 using Core.Security.Interfaces;
+using Core.Security.Models;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using SLK.BServices.Contracts;
@@ -63,7 +64,15 @@ namespace SLK.User.Api.Controllers
 
                 var menuIds = await _authOperations.GetMenuPermissionsAsync(loginData.UserId, loginData.RoleId, cancellationToken);
 
-                var token = _authService.GenerateJwtToken(loginData.UserLoginName ?? string.Empty, menuIds);
+                var loginModel = new LoginModel
+                {
+                    UserId = loginData.UserId,
+                    UserLoginName = loginData.UserLoginName ?? string.Empty,
+                    Email = string.Empty,
+                    RoleId = loginData.RoleId
+                };
+
+                var token = _authService.GenerateJwtToken(loginModel, menuIds);
 
                 return StatusCode(StatusCodes.Status200OK, new { Token = token });
             }

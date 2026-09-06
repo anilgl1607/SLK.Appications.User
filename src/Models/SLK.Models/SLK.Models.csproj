@@ -6,6 +6,6 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 	<ItemGroup>
-		<PackageReference Include="Core.Libraries" Version="1.0.19" />
+		<PackageReference Include="Core.Libraries" Version="1.0.21" />
 	</ItemGroup>
 </Project>
