@@ -68,13 +68,13 @@ namespace SLK.User.Api.Controllers
                 {
                     UserId = loginData.UserId,
                     UserLoginName = loginData.UserLoginName ?? string.Empty,
-                    Email = string.Empty,
+                    Email = loginData.Email ?? string.Empty,
                     RoleId = loginData.RoleId
                 };
 
                 var token = _authService.GenerateJwtToken(loginModel, menuIds);
 
-                return StatusCode(StatusCodes.Status200OK, new { Token = token });
+                return StatusCode(StatusCodes.Status200OK, new { Token = token, Email = loginData.Email ?? string.Empty,UserLoginId=loginData.UserLoginName ?? string.Empty });
             }
             catch (KeyNotFoundException e)
             {

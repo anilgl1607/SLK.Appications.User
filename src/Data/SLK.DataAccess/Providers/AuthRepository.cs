@@ -35,14 +35,19 @@ namespace SLK.DataAccess.Providers
             UserLoginDto? loginDto = null;
             await UseWriterContextAsync(async ctx =>
             {
-                var entity = await ctx.UserLogins
-                    .FirstOrDefaultAsync(u => u.UserLoginName == loginUserId, cancellationToken);
+                var entity = await (from ul in ctx.UserLogins
+                                    join u in ctx.Users on ul.UserId equals u.Id
+                                    where ul.UserLoginName == loginUserId
+                                    select new UserLoginDto
+                                    {
+                                        Id = ul.Id,
+                                        UserId = ul.UserId,
+                                        UserLoginName = ul.UserLoginName,
+                                        RoleId = ul.RoleId,
+                                        PasswordHash = ul.PasswordHash,
+                                        Email = u.Email
+                                    }).FirstOrDefaultAsync(u => u.UserLoginName == loginUserId, cancellationToken);
 
-                if (entity != null)
-                {
-                    loginDto = _entityMapper.ToDto(entity);
-                }
-                else throw new KeyNotFoundException($"User not found with {loginUserId}.");
             }, true);
             return loginDto;
         }
