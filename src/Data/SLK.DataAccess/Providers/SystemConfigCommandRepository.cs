@@ -55,7 +55,7 @@ namespace SLK.DataAccess.Providers
                 }
 
                 existing.IdleLogoutMin = systemConfigDto.IdleLogoutMin;
-                existing.MaxLoginAttempts = systemConfigDto.MaxLoginAttempts;
+                existing.MaxFailedLoginAttempts = systemConfigDto.MaxFailedLoginAttempts;
                 existing.PasswordLength = systemConfigDto.PasswordLength;
                 existing.Prefix1 = systemConfigDto.Prefix1;
                 existing.Prefix2 = systemConfigDto.Prefix2;

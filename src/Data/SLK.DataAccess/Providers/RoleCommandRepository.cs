@@ -34,7 +34,7 @@ namespace SLK.DataAccess.Providers
                 var trimmedCode = roleDto.Code?.Trim() ?? string.Empty;
 
                 var conflictingRoles = await ctx.Roles.AsNoTracking()
-                    .Where(r => !r.IsDeleted &&
+                    .Where(r => r.Status == 0 &&
                         (r.Rank == roleDto.Rank ||
                          (!string.IsNullOrEmpty(trimmedName) && r.Name != null && r.Name.ToLower() == trimmedName.ToLower()) ||
                          (!string.IsNullOrEmpty(trimmedCode) && r.Code != null && r.Code.ToLower() == trimmedCode.ToLower())))
@@ -82,7 +82,7 @@ namespace SLK.DataAccess.Providers
                 var trimmedCode = roleDto.Code?.Trim() ?? string.Empty;
 
                 var conflictingRoles = await ctx.Roles.AsNoTracking()
-                    .Where(r => !r.IsDeleted && r.Id != roleDto.Id &&
+                    .Where(r => r.Status == 0 && r.Id != roleDto.Id &&
                         (r.Rank == roleDto.Rank ||
                          (!string.IsNullOrEmpty(trimmedName) && r.Name != null && r.Name.ToLower() == trimmedName.ToLower()) ||
                          (!string.IsNullOrEmpty(trimmedCode) && r.Code != null && r.Code.ToLower() == trimmedCode.ToLower())))
@@ -110,7 +110,7 @@ namespace SLK.DataAccess.Providers
                 existingRole.Description = roleDto.Description;
                 existingRole.Rank = roleDto.Rank;
                 existingRole.UpdatedOn = DateTime.Now;
-                existingRole.IsDeleted = roleDto.IsDeleted;
+                existingRole.Status = roleDto.Status;
 
                 ctx.Roles.Update(existingRole);
                 await ctx.SaveChangesAsync(cancellationToken);
@@ -126,7 +126,7 @@ namespace SLK.DataAccess.Providers
                 var roleEntity = await ctx.Roles.FirstOrDefaultAsync(r => r.Id == roleId, cancellationToken);
                 if (roleEntity != null)
                 {
-                    roleEntity.IsDeleted = true;
+                    roleEntity.Status = 1;
                     ctx.Roles.Update(roleEntity);
                     await ctx.SaveChangesAsync(cancellationToken);
                     result = true;

@@ -30,18 +30,18 @@ namespace SLK.User.Api.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> LoginCheck([FromBody] AuthUserModel authUser, CancellationToken cancellationToken = default)
         {
-            if (authUser == null || string.IsNullOrWhiteSpace(authUser.LoginUserId) || string.IsNullOrWhiteSpace(authUser.Password))
+            if (authUser == null || string.IsNullOrWhiteSpace(authUser.LoginUserName) || string.IsNullOrWhiteSpace(authUser.Password))
             {
                 return BadRequest("Invalid login details.");
             }
 
             try
             {
-                var loginData = await _authOperations.GetLoginDataAsync(authUser.LoginUserId, cancellationToken);
+                var loginData = await _authOperations.GetLoginDataAsync(authUser.LoginUserName, cancellationToken);
 
-                if (loginData == null || string.IsNullOrWhiteSpace(loginData.HashedPassword))
+                if (loginData == null || string.IsNullOrWhiteSpace(loginData.PasswordHash))
                 {
-                    return StatusCode(StatusCodes.Status404NotFound, $"User Not Found with {authUser.LoginUserId}.");
+                    return StatusCode(StatusCodes.Status404NotFound, $"User Not Found with {authUser.LoginUserName}.");
                 }
 
                 if (loginData.IsLocked)
@@ -49,20 +49,27 @@ namespace SLK.User.Api.Controllers
                     return StatusCode(StatusCodes.Status401Unauthorized, "Account is locked.");
                 }
 
-                if (!_authService.VerifyPassword(authUser.Password, loginData.HashedPassword))
+                if (!_authService.VerifyPassword(authUser.Password, loginData.PasswordHash))
                 {
+                    var isLocked = await _authOperations.RecordFailedLoginAttemptAsync(authUser.LoginUserName, cancellationToken);
+                    if (isLocked)
+                    {
+                        return StatusCode(StatusCodes.Status401Unauthorized, "Account is locked due to multiple failed login attempts.");
+                    }
                     return StatusCode(StatusCodes.Status401Unauthorized, "Invalid credentials.");
                 }
 
-                var menuIds = await _authOperations.GetMenuPermissionsAsync(loginData.UserLoginId, loginData.RoleId, cancellationToken);
+                await _authOperations.ResetFailedLoginAttemptsAsync(authUser.LoginUserName, cancellationToken);
 
-                var token = _authService.GenerateJwtToken(loginData.UserLoginId.ToString(), menuIds);
+                var menuIds = await _authOperations.GetMenuPermissionsAsync(loginData.UserId, loginData.RoleId, cancellationToken);
+
+                var token = _authService.GenerateJwtToken(loginData.UserLoginName ?? string.Empty, menuIds);
 
                 return StatusCode(StatusCodes.Status200OK, new { Token = token });
             }
             catch (KeyNotFoundException e)
             {
-                _logger.LogError(e, $"User not found with {authUser.LoginUserId}.");
+                _logger.LogError(e, $"User not found with {authUser.LoginUserName}.");
                 return StatusCode(StatusCodes.Status404NotFound, e.Message);
             }
             catch (Exception ex)
@@ -136,11 +143,11 @@ namespace SLK.User.Api.Controllers
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordModel model, CancellationToken cancellationToken = default)
         {
-            if (model == null || string.IsNullOrWhiteSpace(model.LoginUserId)) return BadRequest("Invalid request.");
+            if (model == null || string.IsNullOrWhiteSpace(model.LoginUserName)) return BadRequest("Invalid request.");
 
             try
             {
-                var success = await _authOperations.ForgotPasswordAsync(model.LoginUserId, cancellationToken);
+                var success = await _authOperations.ForgotPasswordAsync(model.LoginUserName, cancellationToken);
                 // Return OK even if not found to prevent user enumeration
                 return Ok("If the user exists, a password reset link has been sent.");
             }

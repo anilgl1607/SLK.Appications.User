@@ -16,6 +16,7 @@ namespace SLK.Models
         public long ParentBranchId { get; set; }
         public string? BranchHead { get; set; } // Note: keeping spelling as per entity
         public string? HeadEmail { get; set; }
+        public int Status { get; set; }
         public string? HeadContactNumber { get; set; }
     }
 
@@ -32,7 +33,7 @@ namespace SLK.Models
 
     public class AssigningModel
     {
-        public long Id { get; set; }
+        public long AssignmentId { get; set; }
         public long BranchId { get; set; }
         public DateTime AssignedOn { get; set; }
     }
@@ -43,9 +44,10 @@ namespace SLK.Models
         public string? Code { get; set; }
         public string? Name { get; set; }
         public string? Email { get; set; }
+        public string? BranchContactNumber { get; set; }
+        public string? BranchHeadName { get; set; }
         public bool IsParent { get; set; }
-        public string? ContactNumber { get; set; }
-        public string? BranchHead { get; set; }
+        public string? PraentBranchName { get; set; }
     }
 }
 

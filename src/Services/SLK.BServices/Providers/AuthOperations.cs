@@ -31,6 +31,16 @@ namespace SLK.BServices.Providers
             return await _authRepository.UnlockUserAsync(loginUserId, cancellationToken);
         }
 
+        public async Task<bool> RecordFailedLoginAttemptAsync(string userLoginName, CancellationToken cancellationToken)
+        {
+            return await _authRepository.RecordFailedLoginAttemptAsync(userLoginName, cancellationToken);
+        }
+
+        public async Task<bool> ResetFailedLoginAttemptsAsync(string userLoginName, CancellationToken cancellationToken)
+        {
+            return await _authRepository.ResetFailedLoginAttemptsAsync(userLoginName, cancellationToken);
+        }
+
         public async Task<string?> RefreshTokenAsync(string oldToken, string refreshToken, CancellationToken cancellationToken = default)
         {
             // In a real scenario, you'd validate the old token and the refresh token against the database.

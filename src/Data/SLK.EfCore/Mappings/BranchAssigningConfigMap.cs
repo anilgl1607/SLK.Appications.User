@@ -14,7 +14,7 @@ namespace SLK.EfCore.Mappings
             {
                 builder.ToTable("branchassignments");
                 builder.HasKey(x => x.Id);
-                builder.Property(x => x.Id).HasColumnName("id");
+                builder.Property(x => x.Id).HasColumnName("assignmentid");
                 builder.Property(x => x.BranchId).HasColumnName("branchid");
                 builder.Property(x => x.UserId).HasColumnName("userid");
                 builder.Property(x=>x.AssignedOn).HasColumnName("assignedat");

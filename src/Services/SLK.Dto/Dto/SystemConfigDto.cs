@@ -4,7 +4,7 @@ namespace SLK.Dto
     {
         public long Id { get; set; }
         public long IdleLogoutMin { get; set; }
-        public long MaxLoginAttempts { get; set; }
+        public long MaxFailedLoginAttempts { get; set; }
         public long PasswordLength { get; set; }
         public string? Prefix1 { get; set; }
         public string? Prefix2 { get; set; }

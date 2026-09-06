@@ -36,7 +36,7 @@ namespace SLK.DataAccess.Providers
             await UseWriterContextAsync(async ctx =>
             {
                 var entity = await ctx.UserLogins
-                    .FirstOrDefaultAsync(u => u.userLoginId == loginUserId, cancellationToken);
+                    .FirstOrDefaultAsync(u => u.UserLoginName == loginUserId, cancellationToken);
 
                 if (entity != null)
                 {
@@ -67,10 +67,11 @@ namespace SLK.DataAccess.Providers
             bool success = false;
             await UseWriterContextAsync(async ctx =>
             {
-                var entity = await ctx.UserLogins.FirstOrDefaultAsync(u => u.userLoginId == loginUserId, cancellationToken);
+                var entity = await ctx.UserLogins.FirstOrDefaultAsync(u => u.UserLoginName == loginUserId, cancellationToken);
                 if (entity != null)
                 {
                     entity.IsLocked = false;
+                    entity.FailedLoginAttempts = 0;
                     ctx.UserLogins.Update(entity);
                     await ctx.SaveChangesAsync(cancellationToken);
                     success = true;
@@ -78,6 +79,58 @@ namespace SLK.DataAccess.Providers
                 else
                 {
                     throw new KeyNotFoundException($"User not found with {loginUserId}.");
+                }
+            }, true);
+            return success;
+        }
+
+        public async Task<bool> RecordFailedLoginAttemptAsync(string userLoginName, CancellationToken cancellationToken)
+        {
+            bool isLocked = false;
+            await UseWriterContextAsync(async ctx =>
+            {
+                var entity = await ctx.UserLogins.FirstOrDefaultAsync(u => u.UserLoginName == userLoginName, cancellationToken);
+                if (entity != null)
+                {
+                    var systemConfig = await ctx.SystemConfigs.AsNoTracking().FirstOrDefaultAsync(cancellationToken);
+                    long maxAttempts = (systemConfig != null && systemConfig.MaxFailedLoginAttempts > 0)
+                        ? systemConfig.MaxFailedLoginAttempts
+                        : 5;
+
+                    entity.FailedLoginAttempts++;
+
+                    if (entity.FailedLoginAttempts >= maxAttempts)
+                    {
+                        entity.IsLocked = true;
+                        isLocked = true;
+                    }
+
+                    ctx.UserLogins.Update(entity);
+                    await ctx.SaveChangesAsync(cancellationToken);
+                }
+                else
+                {
+                    throw new KeyNotFoundException($"User not found with {userLoginName}.");
+                }
+            }, true);
+            return isLocked;
+        }
+
+        public async Task<bool> ResetFailedLoginAttemptsAsync(string userLoginName, CancellationToken cancellationToken)
+        {
+            bool success = false;
+            await UseWriterContextAsync(async ctx =>
+            {
+                var entity = await ctx.UserLogins.FirstOrDefaultAsync(u => u.UserLoginName == userLoginName, cancellationToken);
+                if (entity != null)
+                {
+                    if (entity.FailedLoginAttempts > 0)
+                    {
+                        entity.FailedLoginAttempts = 0;
+                        ctx.UserLogins.Update(entity);
+                        await ctx.SaveChangesAsync(cancellationToken);
+                    }
+                    success = true;
                 }
             }, true);
             return success;
