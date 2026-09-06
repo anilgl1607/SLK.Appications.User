@@ -24,6 +24,7 @@ namespace SLK.Dto
         public string? UserLoginName { get; set; }
         public long RoleId { get; set; }
         public string? PasswordHash { get; set; }
+        public string? Email { get; set; }
         public bool IsLocked { get; set; } = false;
         public DateTime PasswordExpiry { get; set; }
         public int Status { get; set; }
