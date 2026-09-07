@@ -12,5 +12,7 @@ namespace SLK.DataAccess.Contracts
         Task<bool> UnlockUserAsync(string loginUserId, CancellationToken cancellationToken);
         Task<bool> RecordFailedLoginAttemptAsync(string userLoginName, CancellationToken cancellationToken);
         Task<bool> ResetFailedLoginAttemptsAsync(string userLoginName, CancellationToken cancellationToken);
+        Task<bool> RecordLoginAsync(long userId, string tokenHash, System.Net.IPAddress? ipAddress, CancellationToken cancellationToken);
+        Task<bool> RecordLogoutAsync(string tokenHash, CancellationToken cancellationToken);
     }
 }

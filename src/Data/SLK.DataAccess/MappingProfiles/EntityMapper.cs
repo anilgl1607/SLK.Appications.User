@@ -140,5 +140,20 @@ namespace SLK.DataAccess.MappingProfiles
         [MapperIgnoreSource(nameof(SystemConfigEntity.UpdatedBy))]
         [MapperIgnoreSource(nameof(SystemConfigEntity.UpdatedOn))]
         public partial SystemConfigDto ToDto(SystemConfigEntity entity);
+
+        [MapperIgnoreTarget(nameof(LoginTokenEntity.CreatedBy))]
+        [MapperIgnoreTarget(nameof(LoginTokenEntity.CreatedOn))]
+        [MapperIgnoreTarget(nameof(LoginTokenEntity.UpdatedBy))]
+        [MapperIgnoreTarget(nameof(LoginTokenEntity.UpdatedOn))]
+        public partial LoginTokenEntity ToEntity(LoginTokenDto dto);
+
+        [MapperIgnoreSource(nameof(LoginTokenEntity.CreatedBy))]
+        [MapperIgnoreSource(nameof(LoginTokenEntity.CreatedOn))]
+        [MapperIgnoreSource(nameof(LoginTokenEntity.UpdatedBy))]
+        [MapperIgnoreSource(nameof(LoginTokenEntity.UpdatedOn))]
+        public partial LoginTokenDto ToDto(LoginTokenEntity entity);
+
+        private static string? MapIpToString(System.Net.IPAddress? ip) => ip?.ToString();
+        private static System.Net.IPAddress? MapStringToIp(string? ip) => System.Net.IPAddress.TryParse(ip, out var parsed) ? parsed : null;
     }
 }

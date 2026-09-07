@@ -68,13 +68,16 @@ namespace SLK.User.Api.Controllers
                 {
                     UserId = loginData.UserId,
                     UserLoginName = loginData.UserLoginName ?? string.Empty,
-                    Email = loginData.Email ?? string.Empty,
+                    Email = string.Empty,
                     RoleId = loginData.RoleId
                 };
 
                 var token = _authService.GenerateJwtToken(loginModel, menuIds);
 
-                return StatusCode(StatusCodes.Status200OK, new { Token = token, Email = loginData.Email ?? string.Empty,UserLoginId=loginData.UserLoginName ?? string.Empty });
+                var clientIp = GetClientIpAddress();
+                await _authOperations.RecordLoginAsync(loginData.UserId, token, clientIp, cancellationToken);
+
+                return StatusCode(StatusCodes.Status200OK, new { UserloginToken = token });
             }
             catch (KeyNotFoundException e)
             {
@@ -186,6 +189,67 @@ namespace SLK.User.Api.Controllers
                 _logger.LogError(ex, "Error during reset password.");
                 return StatusCode(StatusCodes.Status500InternalServerError, "An unexpected error occurred.");
             }
+        }
+
+        [HttpPost("user/logout")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        public async Task<IActionResult> Logout(CancellationToken cancellationToken = default)
+        {
+            string? token = null;
+
+            if (Request.Headers.TryGetValue("Authorization", out var authHeader))
+            {
+                var headerVal = authHeader.ToString().Trim();
+                if (headerVal.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+                {
+                    token = headerVal.Substring("Bearer ".Length).Trim();
+                }
+            }
+
+            if (string.IsNullOrWhiteSpace(token) && Request.Headers.TryGetValue("UserloginToken", out var customToken))
+            {
+                token = customToken.ToString().Trim();
+            }
+
+            if (string.IsNullOrWhiteSpace(token))
+            {
+                return BadRequest("Authorization token is required.");
+            }
+
+            try
+            {
+                var success = await _authOperations.RecordLogoutAsync(token, cancellationToken);
+                if (success)
+                {
+                    return StatusCode(StatusCodes.Status200OK, "User successfully logged out.");
+                }
+
+                return StatusCode(StatusCodes.Status200OK, "Session already terminated or not found.");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error occurred during user logout.");
+                return StatusCode(StatusCodes.Status500InternalServerError, "An unexpected error occurred.");
+            }
+        }
+
+        private string? GetClientIpAddress()
+        {
+            if (Request.Headers.TryGetValue("X-Forwarded-For", out var forwardedFor) && !string.IsNullOrWhiteSpace(forwardedFor))
+            {
+                var ip = forwardedFor.ToString().Split(',')[0].Trim();
+                if (!string.IsNullOrWhiteSpace(ip)) return ip;
+            }
+
+            if (Request.Headers.TryGetValue("X-Real-IP", out var realIp) && !string.IsNullOrWhiteSpace(realIp))
+            {
+                var ip = realIp.ToString().Trim();
+                if (!string.IsNullOrWhiteSpace(ip)) return ip;
+            }
+
+            return HttpContext.Connection.RemoteIpAddress?.ToString();
         }
     }
 }

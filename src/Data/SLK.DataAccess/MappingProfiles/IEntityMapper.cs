@@ -31,5 +31,8 @@ namespace SLK.DataAccess.MappingProfiles
 
         SystemConfigEntity ToEntity(SystemConfigDto dto);
         SystemConfigDto ToDto(SystemConfigEntity entity);
+
+        LoginTokenEntity ToEntity(LoginTokenDto dto);
+        LoginTokenDto ToDto(LoginTokenEntity entity);
     }
 }
