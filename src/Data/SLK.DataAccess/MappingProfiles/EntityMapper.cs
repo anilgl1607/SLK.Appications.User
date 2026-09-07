@@ -34,6 +34,7 @@ namespace SLK.DataAccess.MappingProfiles
         [MapperIgnoreSource(nameof(UserLoginEntity.UpdatedBy))]
         [MapperIgnoreSource(nameof(UserLoginEntity.UpdatedOn))]
         [MapperIgnoreSource(nameof(UserLoginEntity.FailedLoginAttempts))]
+        [MapperIgnoreTarget(nameof(UserLoginDto.Email))]
         public partial UserLoginDto ToDto(UserLoginEntity userLoginEntity);
 
         [MapProperty(nameof(UserLoginDto.UserLoginName), nameof(UserLoginEntity.UserLoginName))]
@@ -42,6 +43,7 @@ namespace SLK.DataAccess.MappingProfiles
         [MapperIgnoreTarget(nameof(UserLoginEntity.UpdatedBy))]
         [MapperIgnoreTarget(nameof(UserLoginEntity.UpdatedOn))]
         [MapperIgnoreTarget(nameof(UserLoginEntity.FailedLoginAttempts))]
+        [MapperIgnoreSource(nameof(UserLoginDto.Email))]
         public partial UserLoginEntity ToEntity(UserLoginDto userLoginDto);
 
         [MapperIgnoreTarget(nameof(RoleEntity.CreatedBy))]
@@ -138,5 +140,20 @@ namespace SLK.DataAccess.MappingProfiles
         [MapperIgnoreSource(nameof(SystemConfigEntity.UpdatedBy))]
         [MapperIgnoreSource(nameof(SystemConfigEntity.UpdatedOn))]
         public partial SystemConfigDto ToDto(SystemConfigEntity entity);
+
+        [MapperIgnoreTarget(nameof(LoginTokenEntity.CreatedBy))]
+        [MapperIgnoreTarget(nameof(LoginTokenEntity.CreatedOn))]
+        [MapperIgnoreTarget(nameof(LoginTokenEntity.UpdatedBy))]
+        [MapperIgnoreTarget(nameof(LoginTokenEntity.UpdatedOn))]
+        public partial LoginTokenEntity ToEntity(LoginTokenDto dto);
+
+        [MapperIgnoreSource(nameof(LoginTokenEntity.CreatedBy))]
+        [MapperIgnoreSource(nameof(LoginTokenEntity.CreatedOn))]
+        [MapperIgnoreSource(nameof(LoginTokenEntity.UpdatedBy))]
+        [MapperIgnoreSource(nameof(LoginTokenEntity.UpdatedOn))]
+        public partial LoginTokenDto ToDto(LoginTokenEntity entity);
+
+        private static string? MapIpToString(System.Net.IPAddress? ip) => ip?.ToString();
+        private static System.Net.IPAddress? MapStringToIp(string? ip) => System.Net.IPAddress.TryParse(ip, out var parsed) ? parsed : null;
     }
 }

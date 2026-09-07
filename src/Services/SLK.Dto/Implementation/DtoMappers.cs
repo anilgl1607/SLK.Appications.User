@@ -102,5 +102,13 @@ namespace SLK.Dto.Implementation
         [MapperIgnoreSource(nameof(SystemConfigModel.ErrorMessage))]
         [MapperIgnoreSource(nameof(SystemConfigModel.ErrorCode))]
         public partial SystemConfigDto ToDto(SystemConfigModel model);
+
+        [MapperIgnoreTarget(nameof(LoginTokenModel.ErrorMessage))]
+        [MapperIgnoreTarget(nameof(LoginTokenModel.ErrorCode))]
+        public partial LoginTokenModel ToModel(LoginTokenDto dto);
+
+        [MapperIgnoreSource(nameof(LoginTokenModel.ErrorMessage))]
+        [MapperIgnoreSource(nameof(LoginTokenModel.ErrorCode))]
+        public partial LoginTokenDto ToDto(LoginTokenModel model);
     }
 }

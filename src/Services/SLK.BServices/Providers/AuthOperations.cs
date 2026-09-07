@@ -80,5 +80,35 @@ namespace SLK.BServices.Providers
             System.Console.WriteLine($"[Mock Reset] Password reset for {loginUserId} using token");
             return await Task.FromResult(true);
         }
+
+        public async Task<bool> RecordLoginAsync(long userId, string token, string? ipAddress, CancellationToken cancellationToken)
+        {
+            if (userId <= 0 || string.IsNullOrWhiteSpace(token)) return false;
+
+            var tokenHash = ComputeSha256Hash(token);
+            System.Net.IPAddress? parsedIp = null;
+            if (!string.IsNullOrWhiteSpace(ipAddress) && System.Net.IPAddress.TryParse(ipAddress, out var ip))
+            {
+                parsedIp = ip;
+            }
+
+            return await _authRepository.RecordLoginAsync(userId, tokenHash, parsedIp, cancellationToken);
+        }
+
+        public async Task<bool> RecordLogoutAsync(string token, CancellationToken cancellationToken)
+        {
+            if (string.IsNullOrWhiteSpace(token)) return false;
+
+            var tokenHash = ComputeSha256Hash(token);
+            return await _authRepository.RecordLogoutAsync(tokenHash, cancellationToken);
+        }
+
+        private static string ComputeSha256Hash(string rawData)
+        {
+            if (string.IsNullOrEmpty(rawData)) return string.Empty;
+            using var sha256 = System.Security.Cryptography.SHA256.Create();
+            var bytes = sha256.ComputeHash(System.Text.Encoding.UTF8.GetBytes(rawData));
+            return System.Convert.ToHexString(bytes);
+        }
     }
 }

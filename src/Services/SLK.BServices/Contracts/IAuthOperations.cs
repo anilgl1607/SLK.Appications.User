@@ -15,5 +15,7 @@ namespace SLK.BServices.Contracts
         Task<string?> RefreshTokenAsync(string oldToken, string refreshToken, CancellationToken cancellationToken = default);
         Task<bool> ForgotPasswordAsync(string loginUserId, CancellationToken cancellationToken = default);
         Task<bool> ResetPasswordAsync(string token, string newPassword, CancellationToken cancellationToken = default);
+        Task<bool> RecordLoginAsync(long userId, string token, string? ipAddress, CancellationToken cancellationToken);
+        Task<bool> RecordLogoutAsync(string token, CancellationToken cancellationToken);
     }
 }

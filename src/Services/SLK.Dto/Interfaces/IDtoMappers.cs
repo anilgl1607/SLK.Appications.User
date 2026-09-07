@@ -47,5 +47,8 @@ namespace SLK.Dto.Interfaces
 
         SystemConfigModel ToModel(SystemConfigDto dto);
         SystemConfigDto ToDto(SystemConfigModel model);
+
+        LoginTokenModel ToModel(LoginTokenDto dto);
+        LoginTokenDto ToDto(LoginTokenModel model);
     }
 }
