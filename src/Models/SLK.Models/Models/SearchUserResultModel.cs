@@ -1,4 +1,4 @@
-﻿namespace SLK.Models
+namespace SLK.Models
 {
     public class SearchUserResultModel
     {
@@ -11,5 +11,6 @@
         public string? Email { get; set; }
         public string? ContactNumber { get; set; }
         public DateTime Dob { get; set; }
+        public int Status { get; set; }
     }
 }

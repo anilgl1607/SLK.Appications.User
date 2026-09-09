@@ -116,15 +116,16 @@ namespace SLK.DataAccess.Providers
             return result;
         }
 
-        public async Task<bool> DeleteBranchAsync(long branchId, CancellationToken cancellationToken)
+        public async Task<bool> ChangeBranchStatusAsync(long branchId, int? status, CancellationToken cancellationToken)
         {
             bool result = false;
             await UseWriterContextAsync(async (ctx) =>
             {
-                var branchEntity = await ctx.Branches.FirstOrDefaultAsync(b => b.Id == branchId && b.Status == 0, cancellationToken);
+                var branchEntity = await ctx.Branches.FirstOrDefaultAsync(b => b.Id == branchId, cancellationToken);
                 if (branchEntity != null)
                 {
-                    branchEntity.Status = 1; // Mark as deleted
+                    branchEntity.Status = status.HasValue ? status.Value : (branchEntity.Status == 0 ? 1 : 0);
+                    branchEntity.UpdatedOn = DateTime.Now;
                     ctx.Branches.Update(branchEntity);
                     await ctx.SaveChangesAsync(cancellationToken);
                     result = true;

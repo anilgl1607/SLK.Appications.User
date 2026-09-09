@@ -70,14 +70,14 @@ namespace SLK.DataAccess.Repositories.Providers
             await UseReaderContextAsync(async (ctx) =>
             {
                 var query = from r in ctx.Roles.AsNoTracking()
-                            where r.Status == 0
                             select new SearchRoleResultDto
                             {
                                 Id = r.Id,
                                 Code = r.Code,
                                 Name = r.Name,
                                 Description = r.Description,
-                                Rank = r.Rank
+                                Rank = r.Rank,
+                                Status = r.Status
                             };
 
                 var filterResults = ExpressionBuilder.GenerateQuery<SearchRoleResultDto>(requestDto.FilterGroups!, null!);
@@ -105,9 +105,9 @@ namespace SLK.DataAccess.Repositories.Providers
             return result;
         }
 
-        public async Task<System.Collections.Generic.IList<RoleDto>> GetAllRolesAsync(CancellationToken cancellationToken = default)
+        public async Task<IList<RoleDto>> GetAllRolesAsync(CancellationToken cancellationToken = default)
         {
-            var result = new System.Collections.Generic.List<RoleDto>();
+            var result = new List<RoleDto>();
             await UseReaderContextAsync(async ctx =>
             {
                 var roles = await ctx.Roles.AsNoTracking()

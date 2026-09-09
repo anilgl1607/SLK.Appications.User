@@ -118,7 +118,7 @@ namespace SLK.DataAccess.Providers
             return roleDto;
         }
 
-        public async Task<bool> DeleteRoleAsync(long roleId, CancellationToken cancellationToken)
+        public async Task<bool> ChangeRoleStatusAsync(long roleId, int? status, CancellationToken cancellationToken)
         {
             bool result = false;
             await UseWriterContextAsync(async (ctx) =>
@@ -126,10 +126,15 @@ namespace SLK.DataAccess.Providers
                 var roleEntity = await ctx.Roles.FirstOrDefaultAsync(r => r.Id == roleId, cancellationToken);
                 if (roleEntity != null)
                 {
-                    roleEntity.Status = 1;
+                    roleEntity.Status = status.HasValue ? status.Value : (roleEntity.Status == 0 ? 1 : 0);
+                    roleEntity.UpdatedOn = DateTime.Now;
                     ctx.Roles.Update(roleEntity);
                     await ctx.SaveChangesAsync(cancellationToken);
                     result = true;
+                }
+                else
+                {
+                    throw new KeyNotFoundException($"Role not found with Id: {roleId}");
                 }
             }, true);
             return result;

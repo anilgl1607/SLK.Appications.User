@@ -8,7 +8,7 @@ namespace SLK.BServices.Contracts
     {
         Task<BranchModel> AddBranchAsync(BranchModel branchModel, CancellationToken cancellationToken);
         Task<BranchModel> UpdateBranchAsync(BranchModel branchModel, CancellationToken cancellationToken);
-        Task<bool> DeleteBranchAsync(long branchId, CancellationToken cancellationToken);
+        Task<bool> ChangeBranchStatusAsync(long branchId, int? status, CancellationToken cancellationToken);
         Task<BranchAssignInfo> AssignBranch(long userId, BranchAssignInfo branchAssignInfo, CancellationToken cancellationToken);
     }
 }

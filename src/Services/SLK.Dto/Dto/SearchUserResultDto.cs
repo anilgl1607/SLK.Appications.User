@@ -15,5 +15,6 @@ namespace SLK.Dto
         public string? Email { get; set; }
         public string? ContactNumber { get; set; }
         public DateTime Dob { get; set; }
+        public int Status { get; set; }
     }
 }

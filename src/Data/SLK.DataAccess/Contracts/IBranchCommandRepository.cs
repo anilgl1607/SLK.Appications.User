@@ -10,7 +10,7 @@ namespace SLK.DataAccess.Contracts
     {
         Task<BranchDto> AddBranchAsync(BranchDto branchDto, CancellationToken cancellationToken);
         Task<BranchDto> UpdateBranchAsync(BranchDto branchDto, CancellationToken cancellationToken);
-        Task<bool> DeleteBranchAsync(long branchId, CancellationToken cancellationToken);
+        Task<bool> ChangeBranchStatusAsync(long branchId, int? status, CancellationToken cancellationToken);
         Task<BranchAssignDto> AssignBranch(long userId, BranchAssignDto assignDto, CancellationToken cancellationToken);
     }
 }

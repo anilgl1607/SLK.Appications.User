@@ -13,7 +13,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Core.Libraries" Version="1.0.21" />
+    <PackageReference Include="Core.Libraries" Version="1.0.24" />
   </ItemGroup>
 
 </Project>

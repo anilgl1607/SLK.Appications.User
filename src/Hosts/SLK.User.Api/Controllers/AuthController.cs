@@ -77,7 +77,14 @@ namespace SLK.User.Api.Controllers
                 var clientIp = GetClientIpAddress();
                 await _authOperations.RecordLoginAsync(loginData.UserId, token, clientIp, cancellationToken);
 
-                return StatusCode(StatusCodes.Status200OK, new { UserloginToken = token });
+                return StatusCode(StatusCodes.Status200OK, new
+                {
+                    UserloginToken = token,
+                    UserLoginName = loginData.UserLoginName,
+                    RoleId = loginData.RoleId,
+                    Email = loginData.Email,
+                    UserId = loginData.UserId
+                });
             }
             catch (KeyNotFoundException e)
             {

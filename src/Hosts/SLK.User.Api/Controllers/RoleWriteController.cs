@@ -12,7 +12,7 @@ namespace SLK.User.Api.Controllers
     {
         private readonly IRoleWriteOperations _roleWriteOperations;
         private readonly ILogger<RoleWriteController> _logger;
-        public RoleWriteController(IRoleWriteOperations roleWriteOperations,ILogger<RoleWriteController> logger)
+        public RoleWriteController(IRoleWriteOperations roleWriteOperations, ILogger<RoleWriteController> logger)
         {
             _roleWriteOperations = roleWriteOperations;
             _logger = logger;
@@ -96,13 +96,13 @@ namespace SLK.User.Api.Controllers
             }
         }
 
-        [HttpDelete("role/{id:long}")]
-        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [HttpPut("role/{id:long}/change-status")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status499ClientClosedRequest)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> DeleteRole(long id, CancellationToken cancellationToken)
+        public async Task<IActionResult> ChangeRoleStatus(long id, [FromBody] ChangeStatusModel? model = null, CancellationToken cancellationToken = default)
         {
             if (id <= 0)
             {
@@ -110,23 +110,27 @@ namespace SLK.User.Api.Controllers
             }
             try
             {
-
-                var success = await _roleWriteOperations.DeleteRoleAsync(id, cancellationToken);
+                var success = await _roleWriteOperations.ChangeRoleStatusAsync(id, model?.Status, cancellationToken);
                 if (!success)
                 {
                     return StatusCode(StatusCodes.Status404NotFound, $"Role with ID {id} not found.");
                 }
 
-                return StatusCode(StatusCodes.Status204NoContent);
+                return StatusCode(StatusCodes.Status200OK, "Role status changed successfully.");
+            }
+            catch (KeyNotFoundException ex)
+            {
+                _logger.LogWarning(ex, "Role not found for status change. RoleId: {RoleId}", id);
+                return StatusCode(StatusCodes.Status404NotFound, ex.Message);
             }
             catch (OperationCanceledException e)
             {
-                _logger.LogWarning(e, "Delete Role request was canceled. RoleId: {RoleId}", id);
+                _logger.LogWarning(e, "Change Role status request was canceled. RoleId: {RoleId}", id);
                 return StatusCode(StatusCodes.Status499ClientClosedRequest, "Request was canceled.");
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error occurred while deleting Role. Role Id: {RoleId}", id);
+                _logger.LogError(ex, "Error occurred while changing Role status. Role Id: {RoleId}", id);
                 return StatusCode(StatusCodes.Status500InternalServerError, "An unexpected error occurred.");
             }
         }

@@ -68,9 +68,9 @@ namespace SLK.BServices.Providers
             }
         }
 
-        public async Task<bool> DeleteRoleAsync(long roleId, CancellationToken cancellationToken)
+        public async Task<bool> ChangeRoleStatusAsync(long roleId, int? status, CancellationToken cancellationToken)
         {
-            return await _roleCommandRepository.DeleteRoleAsync(roleId, cancellationToken);
+            return await _roleCommandRepository.ChangeRoleStatusAsync(roleId, status, cancellationToken);
         }
 
     }

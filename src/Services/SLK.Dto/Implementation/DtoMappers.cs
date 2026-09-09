@@ -84,10 +84,7 @@ namespace SLK.Dto.Implementation
         public partial SearchBranchResultModel ToModel(SearchBranchResultDto dto);
         public partial SearchBranchResultDto ToDto(SearchBranchResultModel model);
 
-        [MapperIgnoreSource(nameof(SearchRoleResultDto.Status))]
         public partial SearchRoleResultModel ToModel(SearchRoleResultDto dto);
-
-        [MapperIgnoreTarget(nameof(SearchRoleResultDto.Status))]
         public partial SearchRoleResultDto ToDto(SearchRoleResultModel model);
 
         public partial SidebarMenuModel ToModel(SidebarMenuDto dto);

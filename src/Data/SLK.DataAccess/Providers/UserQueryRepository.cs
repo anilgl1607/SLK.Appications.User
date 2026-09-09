@@ -91,7 +91,8 @@ namespace SLK.DataAccess.Repositories.Providers
                                 LastName = u.LastName,
                                 Email = u.Email,
                                 ContactNumber = u.ContactNumber,
-                                Dob = u.Dob
+                                Dob = u.Dob,
+                                Status = ul.Status
                             };
 
                 var filterResults = ExpressionBuilder.GenerateQuery<SearchUserResultDto>(requestDto.FilterGroups!, null!);
