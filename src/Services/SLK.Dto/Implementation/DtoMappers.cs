@@ -116,5 +116,8 @@ namespace SLK.Dto.Implementation
 
         public partial BranchSummaryModel ToModel(BranchSummaryDto dto);
         public partial BranchSummaryDto ToDto(BranchSummaryModel model);
+
+        public partial SearchBranchUserResultModel ToModel(SearchBranchUserResultDto dto);
+        public partial SearchBranchUserResultDto ToDto(SearchBranchUserResultModel model);
     }
 }

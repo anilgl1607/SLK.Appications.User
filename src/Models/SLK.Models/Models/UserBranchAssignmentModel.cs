@@ -33,3 +33,4 @@ namespace SLK.Models
         public string? Code { get; set; }
     }
 }
+

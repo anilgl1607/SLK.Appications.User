@@ -59,5 +59,8 @@ namespace SLK.Dto.Interfaces
 
         BranchSummaryModel ToModel(BranchSummaryDto dto);
         BranchSummaryDto ToDto(BranchSummaryModel model);
+
+        SearchBranchUserResultModel ToModel(SearchBranchUserResultDto dto);
+        SearchBranchUserResultDto ToDto(SearchBranchUserResultModel model);
     }
 }

@@ -33,3 +33,4 @@ namespace SLK.Dto
         public string? Code { get; set; }
     }
 }
+
