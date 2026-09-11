@@ -36,7 +36,7 @@ namespace SLK.DataAccess.Providers
                 var trimmedCode = branchDto.Code?.Trim() ?? string.Empty;
 
                 var conflictingBranches = await ctx.Branches.AsNoTracking()
-                    .Where(b => b.Status==0 &&
+                    .Where(b => b.Status == 0 &&
                         ((!string.IsNullOrEmpty(trimmedCode) && b.Code != null && b.Code.ToLower() == trimmedCode.ToLower()) ||
                          (!string.IsNullOrEmpty(trimmedName) && b.Name != null && b.Name.ToLower() == trimmedName.ToLower())))
                     .ToListAsync(cancellationToken);

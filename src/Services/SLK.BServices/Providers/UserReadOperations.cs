@@ -49,5 +49,17 @@ namespace SLK.Services.Operations.Providers
             var dtos = await _userQueryRepository.GetAllUsersAsync(cancellationToken);
             return System.Linq.Enumerable.ToList(System.Linq.Enumerable.Select(dtos, d => _dtoMappers.ToModel(d)));
         }
+
+        public async Task<UserBranchAssignmentOverviewModel> GetUserBranchAssignmentsAsync(
+            string? status,
+            long? branchId,
+            long? roleId,
+            string? searchTerm,
+            CancellationToken cancellationToken = default)
+        {
+            var overviewDto = await _userQueryRepository.GetUserBranchAssignmentsAsync(
+                status, branchId, roleId, searchTerm, cancellationToken);
+            return _dtoMappers.ToModel(overviewDto);
+        }
     }
 }

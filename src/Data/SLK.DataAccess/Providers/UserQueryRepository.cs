@@ -144,5 +144,137 @@ namespace SLK.DataAccess.Repositories.Providers
             });
             return result;
         }
+
+        public async Task<UserBranchAssignmentOverviewDto> GetUserBranchAssignmentsAsync(
+            string? status,
+            long? branchId,
+            long? roleId,
+            string? searchTerm,
+            CancellationToken cancellationToken = default)
+        {
+            var overview = new UserBranchAssignmentOverviewDto();
+
+            await UseReaderContextAsync(async ctx =>
+            {
+                var usersQuery = from u in ctx.Users.AsNoTracking()
+                                 join ul in ctx.UserLogins.AsNoTracking() on u.Id equals ul.UserId
+                                 join r in ctx.Roles.AsNoTracking() on ul.RoleId equals r.Id
+                                 where ul.Status == 0 && r.Status == 0
+                                 select new
+                                 {
+                                     UserId = u.Id,
+                                     UserLoginId = ul.Id,
+                                     LoginUserName = ul.UserLoginName,
+                                     FirstName = u.FirstName,
+                                     LastName = u.LastName,
+                                     Email = u.Email,
+                                     ContactNumber = u.ContactNumber,
+                                     RoleId = ul.RoleId,
+                                     Role = r.Name,
+                                     Status = ul.Status
+                                 };
+
+                if (roleId.HasValue && roleId.Value > 0)
+                {
+                    usersQuery = usersQuery.Where(x => x.RoleId == roleId.Value);
+                }
+
+                if (!string.IsNullOrWhiteSpace(searchTerm))
+                {
+                    var term = searchTerm.Trim().ToLower();
+                    usersQuery = usersQuery.Where(x =>
+                        (x.LoginUserName != null && x.LoginUserName.ToLower().Contains(term)) ||
+                        (x.FirstName != null && x.FirstName.ToLower().Contains(term)) ||
+                        (x.LastName != null && x.LastName.ToLower().Contains(term)) ||
+                        (x.Email != null && x.Email.ToLower().Contains(term)));
+                }
+
+                var userList = await usersQuery.ToListAsync(cancellationToken);
+
+                if (userList.Count == 0)
+                {
+                    return;
+                }
+
+                var assignments = await (from ba in ctx.BranchAssignings.AsNoTracking()
+                                         join b in ctx.Branches.AsNoTracking() on ba.BranchId equals b.Id
+                                         where b.Status == 0
+                                         select new
+                                         {
+                                             ba.UserId,
+                                             BranchId = b.Id,
+                                             BranchName = b.Name,
+                                             BranchCode = b.Code
+                                         }).ToListAsync(cancellationToken);
+
+                var assignmentsByUserId = assignments
+                    .GroupBy(a => a.UserId)
+                    .ToDictionary(g => g.Key, g => g.Select(x => new BranchSummaryDto
+                    {
+                        BranchId = x.BranchId,
+                        Name = x.BranchName,
+                        Code = x.BranchCode
+                    }).DistinctBy(b => b.BranchId).ToList());
+
+                var normStatus = status?.Trim().ToLowerInvariant() ?? "all";
+
+                foreach (var user in userList)
+                {
+                    var userBranches = new List<BranchSummaryDto>();
+                    if (assignmentsByUserId.TryGetValue(user.UserLoginId, out var branchesByLoginId))
+                    {
+                        userBranches.AddRange(branchesByLoginId);
+                    }
+                    if (assignmentsByUserId.TryGetValue(user.UserId, out var branchesByUserId))
+                    {
+                        foreach (var b in branchesByUserId)
+                        {
+                            if (!userBranches.Any(ub => ub.BranchId == b.BranchId))
+                            {
+                                userBranches.Add(b);
+                            }
+                        }
+                    }
+
+                    bool isAssigned = branchId.HasValue && branchId.Value > 0
+                        ? userBranches.Any(b => b.BranchId == branchId.Value)
+                        : userBranches.Count > 0;
+
+                    var item = new UserBranchAssignmentItemDto
+                    {
+                        Id = user.UserId,
+                        LoginUserName = user.LoginUserName,
+                        FirstName = user.FirstName,
+                        LastName = user.LastName,
+                        Email = user.Email,
+                        ContactNumber = user.ContactNumber,
+                        RoleId = user.RoleId,
+                        Role = user.Role,
+                        Status = user.Status,
+                        IsBranchAssigned = isAssigned,
+                        AssignedBranches = userBranches
+                    };
+
+                    if (isAssigned)
+                    {
+                        overview.TotalAssigned++;
+                        if (normStatus == "all" || normStatus == "assigned")
+                        {
+                            overview.AssignedUsers.Add(item);
+                        }
+                    }
+                    else
+                    {
+                        overview.TotalUnassigned++;
+                        if (normStatus == "all" || normStatus == "unassigned")
+                        {
+                            overview.UnassignedUsers.Add(item);
+                        }
+                    }
+                }
+            });
+
+            return overview;
+        }
     }
 }

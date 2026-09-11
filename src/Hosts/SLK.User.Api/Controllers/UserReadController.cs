@@ -95,5 +95,39 @@ namespace SLK.User.Api.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, "An unexpected error occurred.");
             }
         }
+
+        [HttpGet("user/branch-assignments")]
+        [ProducesResponseType(typeof(UserBranchAssignmentOverviewModel), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        public async Task<IActionResult> GetUserBranchAssignments(
+            [FromQuery] string? status = "all",
+            [FromQuery] long? branchId = null,
+            [FromQuery] long? roleId = null,
+            [FromQuery] string? searchTerm = null,
+            CancellationToken cancellationToken = default)
+        {
+            if (branchId.HasValue && branchId.Value <= 0)
+            {
+                return StatusCode(StatusCodes.Status400BadRequest, "Branch ID must be a positive number.");
+            }
+
+            if (roleId.HasValue && roleId.Value <= 0)
+            {
+                return StatusCode(StatusCodes.Status400BadRequest, "Role ID must be a positive number.");
+            }
+
+            try
+            {
+                var result = await _userReadOperations.GetUserBranchAssignmentsAsync(
+                    status, branchId, roleId, searchTerm, cancellationToken);
+                return StatusCode(StatusCodes.Status200OK, result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error occurred while fetching user branch assignments.");
+                return StatusCode(StatusCodes.Status500InternalServerError, "An unexpected error occurred.");
+            }
+        }
     }
 }

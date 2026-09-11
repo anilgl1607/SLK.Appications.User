@@ -107,5 +107,14 @@ namespace SLK.Dto.Implementation
         [MapperIgnoreSource(nameof(LoginTokenModel.ErrorMessage))]
         [MapperIgnoreSource(nameof(LoginTokenModel.ErrorCode))]
         public partial LoginTokenDto ToDto(LoginTokenModel model);
+
+        public partial UserBranchAssignmentOverviewModel ToModel(UserBranchAssignmentOverviewDto dto);
+        public partial UserBranchAssignmentOverviewDto ToDto(UserBranchAssignmentOverviewModel model);
+
+        public partial UserBranchAssignmentItemModel ToModel(UserBranchAssignmentItemDto dto);
+        public partial UserBranchAssignmentItemDto ToDto(UserBranchAssignmentItemModel model);
+
+        public partial BranchSummaryModel ToModel(BranchSummaryDto dto);
+        public partial BranchSummaryDto ToDto(BranchSummaryModel model);
     }
 }

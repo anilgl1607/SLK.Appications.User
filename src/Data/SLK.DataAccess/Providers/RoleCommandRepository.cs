@@ -128,6 +128,7 @@ namespace SLK.DataAccess.Providers
                 {
                     roleEntity.Status = status.HasValue ? status.Value : (roleEntity.Status == 0 ? 1 : 0);
                     roleEntity.UpdatedOn = DateTime.Now;
+
                     ctx.Roles.Update(roleEntity);
                     await ctx.SaveChangesAsync(cancellationToken);
                     result = true;
