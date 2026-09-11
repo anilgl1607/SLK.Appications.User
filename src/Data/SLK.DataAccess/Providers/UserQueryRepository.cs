@@ -38,6 +38,7 @@ namespace SLK.DataAccess.Repositories.Providers
             {
                 userDto = await (from u in ctx.Users.AsNoTracking()
                                  join ul in ctx.UserLogins.AsNoTracking() on u.Id equals ul.UserId
+                                 join r in ctx.Roles.AsNoTracking() on ul.RoleId equals r.Id
                                  where u.Id == id && ul.Status == 0
                                  select new UserDto
                                  {
@@ -50,7 +51,8 @@ namespace SLK.DataAccess.Repositories.Providers
                                      Dob = u.Dob,
                                      Gender = u.Gender,
                                      Address = u.Address,
-                                     RoleId = ul.RoleId
+                                     RoleId = ul.RoleId,
+                                     RoleName = r.Name,
                                  }).FirstOrDefaultAsync(cancellationToken) ?? (UserDto)null!;
             });
             return userDto;
@@ -86,6 +88,7 @@ namespace SLK.DataAccess.Repositories.Providers
                                 Id = u.Id,
                                 LoginUserName = ul.UserLoginName,
                                 Role = r.Name,
+                                RoleName = r.Name,
                                 RoleId = ul.RoleId,
                                 FirstName = u.FirstName,
                                 LastName = u.LastName,
@@ -181,6 +184,7 @@ namespace SLK.DataAccess.Repositories.Providers
                                 LoginUserName = ul.UserLoginName,
                                 RoleId = ul.RoleId,
                                 Role = r.Name,
+                                RoleName = r.Name,
                                 FirstName = u.FirstName,
                                 LastName = u.LastName,
                                 Email = u.Email,

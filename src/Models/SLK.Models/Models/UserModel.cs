@@ -15,6 +15,7 @@ namespace SLK.Models
         public string? ContactNumber { get; set; }
         public string? Address { get; set; }
         public long RoleId { get; set; }
+        public string? RoleName { get; set; }
         public string? PasswordHash { get; set; }
     }
 

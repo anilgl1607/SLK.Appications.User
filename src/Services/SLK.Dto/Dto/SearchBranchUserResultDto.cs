@@ -8,6 +8,7 @@ namespace SLK.Dto
         public string? LoginUserName { get; set; }
         public long RoleId { get; set; }
         public string? Role { get; set; }
+        public string? RoleName { get; set; }
         public string? FirstName { get; set; }
         public string? LastName { get; set; }
         public string? Email { get; set; }
@@ -19,3 +20,4 @@ namespace SLK.Dto
         public string? BranchName { get; set; }
     }
 }
+

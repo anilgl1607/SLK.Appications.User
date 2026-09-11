@@ -82,6 +82,7 @@ namespace SLK.User.Api.Controllers
                     UserloginToken = token,
                     UserLoginName = loginData.UserLoginName,
                     RoleId = loginData.RoleId,
+                    RoleName=loginData.RoleName,
                     Email = loginData.Email,
                     UserId = loginData.UserId
                 });
