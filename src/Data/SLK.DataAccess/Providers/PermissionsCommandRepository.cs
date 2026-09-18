@@ -28,23 +28,30 @@ namespace SLK.DataAccess.Providers
 
         public async Task<PermissionsDto> AddPermissionsAsync(PermissionsDto permissionsDto, CancellationToken cancellationToken)
         {
-            await UseWriterContextAsync(async (ctx) =>
+            try
             {
-                var permissionsEntity = _entityMapper.ToEntity(permissionsDto);
-                permissionsEntity.Id = 0;
-                if (permissionsEntity.ParentId <= 0)
-                {
-                    permissionsEntity.ParentId = null;
-                }
-                if (permissionsEntity.CreatedOn == default) permissionsEntity.CreatedOn = DateTime.Now;
-                if (permissionsEntity.UpdatedOn == default) permissionsEntity.UpdatedOn = DateTime.Now;
+                await UseWriterContextAsync(async (ctx) =>
+                    {
+                        var permissionsEntity = _entityMapper.ToEntity(permissionsDto);
+                        permissionsEntity.Id = 0;
+                        if (permissionsEntity.ParentId <= 0)
+                        {
+                            permissionsEntity.ParentId = null;
+                        }
+                        if (permissionsEntity.CreatedOn == default) permissionsEntity.CreatedOn = DateTime.Now;
+                        if (permissionsEntity.UpdatedOn == default) permissionsEntity.UpdatedOn = DateTime.Now;
 
-                await ctx.Permissions.AddAsync(permissionsEntity, cancellationToken);
-                await ctx.SaveChangesAsync(cancellationToken);
+                        await ctx.Permissions.AddAsync(permissionsEntity, cancellationToken);
+                        await ctx.SaveChangesAsync(cancellationToken);
 
-                permissionsDto.Id = permissionsEntity.Id;
-            }, true);
-            return permissionsDto;
+                        permissionsDto.Id = permissionsEntity.Id;
+                    }, true);
+                return permissionsDto;
+            }
+            catch (Exception e)
+            {
+                throw new InvalidOperationException("failed to save permissions", e);
+            }
         }
 
         public async Task<PermissionsDto> UpdatePermissionsAsync(PermissionsDto permissionsDto, CancellationToken cancellationToken)

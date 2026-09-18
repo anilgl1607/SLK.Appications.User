@@ -142,6 +142,22 @@ namespace SLK.DataAccess.Repositories.Providers
             });
             return result;
         }
+
+        public async Task<IList<PermissionsDto>> GetPermissionsByTypeAsync(PermissionTypes type, CancellationToken cancellationToken = default)
+        {
+            var result = new List<PermissionsDto>();
+            await UseReaderContextAsync(async ctx =>
+            {
+                var entityType = (SLK.EfCore.Entities.PermissionTypes)(int)type;
+                var permissions = await ctx.Permissions.AsNoTracking()
+                    .Where(p => p.Status == 0 && p.PermissionType == entityType)
+                    .OrderBy(p => p.Order)
+                    .ToListAsync(cancellationToken);
+
+                result = permissions.Select(p => _entityMapper.ToDto(p)).ToList();
+            });
+            return result;
+        }
     }
 }
 

@@ -37,7 +37,7 @@ namespace SLK.DataAccess.Repositories.Providers
             await UseReaderContextAsync(async ctx =>
             {
                 var roleEntity = await ctx.Roles.AsNoTracking()
-                    .FirstOrDefaultAsync(b => b.Id == id && b.Status == 0, cancellationToken);
+                    .FirstOrDefaultAsync(b => b.Id == id, cancellationToken);
 
                 if (roleEntity != null)
                 {

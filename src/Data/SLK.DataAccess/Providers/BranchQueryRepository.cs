@@ -33,7 +33,7 @@ namespace SLK.DataAccess.Repositories.Providers
             await UseReaderContextAsync(async ctx =>
             {
                 var branchEntity = await ctx.Branches.AsNoTracking()
-                    .FirstOrDefaultAsync(b => b.Id == id && b.Status == 0, cancellationToken);
+                    .FirstOrDefaultAsync(b => b.Id == id , cancellationToken);
 
                 if (branchEntity != null)
                 {

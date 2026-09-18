@@ -115,6 +115,34 @@ namespace SLK.User.Api.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, "An unexpected error occurred.");
             }
         }
+
+        [HttpGet("permissions/type/{type}")]
+        [ProducesResponseType(typeof(IList<PermissionsModel>), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        public async Task<IActionResult> GetPermissionsByType(PermissionTypes type, CancellationToken cancellationToken = default)
+        {
+            if (!Enum.IsDefined(typeof(PermissionTypes), type))
+            {
+                return StatusCode(StatusCodes.Status400BadRequest, $"Invalid permission type: '{type}'.");
+            }
+
+            try
+            {
+                var permissions = await _permissionsReadOperations.GetPermissionsByTypeAsync(type, cancellationToken);
+                return StatusCode(StatusCodes.Status200OK, permissions);
+            }
+            catch (OperationCanceledException)
+            {
+                _logger.LogWarning("GetPermissionsByType request was canceled. Type: {Type}", type);
+                return StatusCode(StatusCodes.Status499ClientClosedRequest, "Request was canceled.");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error occurred while fetching permissions by type: {Type}", type);
+                return StatusCode(StatusCodes.Status500InternalServerError, "An unexpected error occurred.");
+            }
+        }
     }
 }
 

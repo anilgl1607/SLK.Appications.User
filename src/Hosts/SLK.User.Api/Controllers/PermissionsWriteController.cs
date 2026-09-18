@@ -5,7 +5,7 @@ using SLK.Models;
 
 namespace SLK.User.Api.Controllers
 {
-    [Route("eapi-role/v{version:apiVersion}")]
+    [Route("eapi-permissions/v{version:apiVersion}")]
     [ApiVersion("1")]
     [ApiController]
     public class PermissionsWriteController : ControllerBase
@@ -34,6 +34,10 @@ namespace SLK.User.Api.Controllers
             {
                 var result = await _permissionsWriteOperations.AddPermissionsAsync(permissions, cancellationToken);
                 return StatusCode(StatusCodes.Status201Created, result);
+            }catch(InvalidOperationException ex)
+            {
+                _logger.LogWarning(ex, "Invalid operation while adding permissions.");
+                return StatusCode(StatusCodes.Status400BadRequest, ex.Message);
             }
             catch (OperationCanceledException)
             {

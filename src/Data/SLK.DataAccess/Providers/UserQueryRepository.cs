@@ -39,7 +39,7 @@ namespace SLK.DataAccess.Repositories.Providers
                 userDto = await (from u in ctx.Users.AsNoTracking()
                                  join ul in ctx.UserLogins.AsNoTracking() on u.Id equals ul.UserId
                                  join r in ctx.Roles.AsNoTracking() on ul.RoleId equals r.Id
-                                 where u.Id == id && ul.Status == 0
+                                 where u.Id == id
                                  select new UserDto
                                  {
                                      Id = u.Id,
