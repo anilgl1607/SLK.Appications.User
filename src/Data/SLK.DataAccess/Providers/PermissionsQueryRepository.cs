@@ -71,7 +71,7 @@ namespace SLK.DataAccess.Repositories.Providers
 
             var rawPermissions = await ctx.Permissions
                 .AsNoTracking()
-                .Where(p => p.Status==0 && allowedPermissionIds.Contains(p.Id))
+                .Where(p => p.Status == 0 && allowedPermissionIds.Contains(p.Id))
                 .OrderBy(p => p.Order)
                 .ToListAsync(cancellationToken);
 
@@ -149,11 +149,11 @@ namespace SLK.DataAccess.Repositories.Providers
             await UseReaderContextAsync(async ctx =>
             {
                 var entityType = (SLK.EfCore.Entities.PermissionTypes)(int)type;
-                var permissions = await ctx.Permissions.AsNoTracking()
-                    .Where(p => p.Status == 0 && p.PermissionType == entityType)
-                    .OrderBy(p => p.Order)
-                    .ToListAsync(cancellationToken);
-
+                var permissionsquery = (from p in ctx.Permissions
+                                   where p.Status == 0 && p.PermissionType.Equals(entityType)
+                                   orderby p.Order
+                                   select p);
+                var permissions = await permissionsquery.ToListAsync(cancellationToken);
                 result = permissions.Select(p => _entityMapper.ToDto(p)).ToList();
             });
             return result;

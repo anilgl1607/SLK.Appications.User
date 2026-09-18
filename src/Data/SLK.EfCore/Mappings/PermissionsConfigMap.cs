@@ -29,7 +29,7 @@ namespace SLK.EfCore.Mappings
                 builder.Property(x => x.PermissionType)
                     .HasColumnName("type")
                     .HasConversion(
-                        v => v.ToString().ToUpper(),
+                        v => v.ToString(),
                         v => (PermissionTypes)Enum.Parse(typeof(PermissionTypes), v, true)
                     );
                 builder.Property(x => x.Status).HasColumnName("status");
