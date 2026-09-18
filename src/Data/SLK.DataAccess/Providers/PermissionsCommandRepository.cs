@@ -110,6 +110,7 @@ namespace SLK.DataAccess.Providers
                 if (existing.Count > 0)
                 {
                     ctx.RolePermissions.RemoveRange(existing);
+                    await ctx.SaveChangesAsync(cancellationToken);
                 }
 
                 if (permissionAssignDto.Permissions != null && permissionAssignDto.Permissions.Count > 0)
@@ -146,6 +147,7 @@ namespace SLK.DataAccess.Providers
                 if (existing.Count > 0)
                 {
                     ctx.RolePermissions.RemoveRange(existing);
+                    await ctx.SaveChangesAsync(cancellationToken);
                 }
 
                 if (permissionAssignDto.Permissions != null && permissionAssignDto.Permissions.Count > 0)

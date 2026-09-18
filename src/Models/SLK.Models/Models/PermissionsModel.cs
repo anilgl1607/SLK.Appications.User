@@ -9,6 +9,7 @@ namespace SLK.Models
     {
         public long RoleId { get; set; }
         public long UserId { get; set; }
+        public long PermissionAssignmentId { get; set; }
         public IList<RolePermissionsModel> Permissions { get; set; }
         public PermissionsAssignModel()
         {
@@ -17,7 +18,6 @@ namespace SLK.Models
     }
     public class RolePermissionsModel
     {
-        public long PermissionAssignmentId { get; set; }
         public long PermissionId { get; set; }
         public string? PermissionsName { get; set; }
     }

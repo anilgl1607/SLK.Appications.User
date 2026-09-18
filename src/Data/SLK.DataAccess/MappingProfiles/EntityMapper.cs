@@ -62,7 +62,7 @@ namespace SLK.DataAccess.MappingProfiles
         [MapperIgnoreSource(nameof(RoleEntity.UpdatedOn))]
         public partial RoleDto ToDto(RoleEntity roleEntity);
 
-        [MapProperty(nameof(RolePermissionsDto.PermissionAssignmentId), nameof(RolePermissionsEntity.Id))]
+        [MapperIgnoreTarget(nameof(RolePermissionsEntity.Id))]
         [MapperIgnoreTarget(nameof(RolePermissionsEntity.CreatedBy))]
         [MapperIgnoreTarget(nameof(RolePermissionsEntity.CreatedOn))]
         [MapperIgnoreTarget(nameof(RolePermissionsEntity.UpdatedBy))]
@@ -71,7 +71,7 @@ namespace SLK.DataAccess.MappingProfiles
         [MapperIgnoreTarget(nameof(RolePermissionsEntity.UserId))]
         public partial RolePermissionsEntity ToEntity(RolePermissionsDto rolePermissionsDto);
 
-        [MapProperty(nameof(RolePermissionsEntity.Id), nameof(RolePermissionsDto.PermissionAssignmentId))]
+        [MapperIgnoreSource(nameof(RolePermissionsEntity.Id))]
         [MapperIgnoreSource(nameof(RolePermissionsEntity.CreatedBy))]
         [MapperIgnoreSource(nameof(RolePermissionsEntity.CreatedOn))]
         [MapperIgnoreSource(nameof(RolePermissionsEntity.UpdatedBy))]

@@ -2,11 +2,13 @@
 name: final-verification
 description: Final Verification, Kubernetes Container Redeployment, and Direct Ingress Verification
 ---
+
 ## Skill: Final Verification & Deployment
 
 Before closing any task or feature implementation, follow these steps:
 
 ### 1. Build Verification
+
 1. Confirm edited files compile with zero warnings and zero errors:
    ```powershell
    dotnet build
@@ -20,6 +22,7 @@ Before closing any task or feature implementation, follow these steps:
 ---
 
 ### 2. Container Re-deployment (`redeploy.ps1`)
+
 When code changes need to be deployed to the local Kubernetes cluster (`desktop-control-plane` / `school-mngmnt-app`), execute the automated redeployment script:
 
 ```powershell
@@ -27,6 +30,7 @@ When code changes need to be deployed to the local Kubernetes cluster (`desktop-
 ```
 
 #### What `redeploy.ps1` handles automatically:
+
 1. **NuGet Authentication**: Reads the GitHub package token directly from `$env:APPDATA\NuGet\NuGet.Config`.
 2. **Docker Build**: Builds `slk-user-api:latest` with `--no-cache` and the authenticated token.
 3. **Containerd Local Cluster Import**: Saves the image tar and imports it directly into containerd's `k8s.io` namespace on `desktop-control-plane` using a temporary loader pod (`chroot /host ctr -n k8s.io image import /tmp/slk-user-api.tar`), avoiding cached image stale states.
@@ -35,19 +39,23 @@ When code changes need to be deployed to the local Kubernetes cluster (`desktop-
 ---
 
 ### 3. Direct Testing via Ingress (No Port-Forwarding Needed)
+
 Do **NOT** run `kubectl port-forward` for testing APIs or checking responses.
 
 The cluster utilizes NGINX Ingress (`k8s/ingress.yaml`) paired with local DNS entries in `C:\Windows\System32\drivers\etc\hosts`:
+
 ```text
 127.0.0.1  api.school.local
 127.0.0.1  pgadmin.school.local
 ```
 
 #### Verification Endpoints:
-* **API Base URL**: `http://api.school.local` (Port 80)
-* **PgAdmin Base URL**: `http://pgadmin.school.local` (Port 80)
+
+- **API Base URL**: `http://api.school.local` (Port 80)
+- **PgAdmin Base URL**: `http://pgadmin.school.local` (Port 80)
 
 #### Example Verification Commands:
+
 ```powershell
 # Verify API Health / Roles:
 curl.exe -s http://api.school.local/eapi-role/v1/role
@@ -63,6 +71,7 @@ curl.exe -s http://api.school.local/eapi-permissions/v1/permissions/type/module
 ---
 
 ### 4. Git Synchronization
+
 1. Keep commits strictly on the active task branch (e.g., `task/0002`).
 2. Stage and commit meaningful messages:
    ```powershell
