@@ -163,9 +163,9 @@ namespace SLK.DataAccess.Repositories.Providers
             {
                 var entityType = (SLK.EfCore.Entities.PermissionTypes)(int)type;
                 var permissionsquery = (from p in ctx.Permissions
-                                   where p.Status == 0 && p.PermissionType.Equals(entityType)
-                                   orderby p.Order
-                                   select p);
+                                        where p.Status == 0 && p.PermissionType.Equals(entityType)
+                                        orderby p.Order
+                                        select p);
                 var permissions = await permissionsquery.ToListAsync(cancellationToken);
                 result = permissions.Select(p => _entityMapper.ToDto(p)).ToList();
             });
