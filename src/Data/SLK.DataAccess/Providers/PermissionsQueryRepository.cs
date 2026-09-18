@@ -6,6 +6,7 @@ using SLK.DataAccess.MappingProfiles;
 using SLK.DataAccess.Repositories.Contracts;
 using SLK.Dto;
 using SLK.EfCore;
+using SLK.EfCore.Entities;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -75,6 +76,16 @@ namespace SLK.DataAccess.Repositories.Providers
                 .OrderBy(p => p.Order)
                 .ToListAsync(cancellationToken);
 
+            return BuildSidebarTree(rawPermissions);
+        }
+
+        private IList<SidebarMenuDto> BuildSidebarTree(List<PermissionsEntity> rawPermissions)
+        {
+            if (rawPermissions == null || rawPermissions.Count == 0)
+            {
+                return new List<SidebarMenuDto>();
+            }
+
             var flatPermissions = rawPermissions
                 .Select(p => new SidebarMenuDto
                 {
@@ -113,16 +124,18 @@ namespace SLK.DataAccess.Repositories.Providers
             }
         }
 
-        public async Task<IList<PermissionsDto>> GetAllPermissionsAsync(CancellationToken cancellationToken = default)
+        public async Task<IList<SidebarMenuDto>> GetAllPermissionsAsync(CancellationToken cancellationToken = default)
         {
-            var result = new List<PermissionsDto>();
+            IList<SidebarMenuDto> result = new List<SidebarMenuDto>();
             await UseReaderContextAsync(async ctx =>
             {
-                var permissions = await ctx.Permissions.AsNoTracking()
+                var rawPermissions = await ctx.Permissions
+                    .AsNoTracking()
                     .Where(p => p.Status == 0)
+                    .OrderBy(p => p.Order)
                     .ToListAsync(cancellationToken);
 
-                result = permissions.Select(p => _entityMapper.ToDto(p)).ToList();
+                result = BuildSidebarTree(rawPermissions);
             });
             return result;
         }
@@ -143,7 +156,7 @@ namespace SLK.DataAccess.Repositories.Providers
             return result;
         }
 
-        public async Task<IList<PermissionsDto>> GetPermissionsByTypeAsync(PermissionTypes type, CancellationToken cancellationToken = default)
+        public async Task<IList<PermissionsDto>> GetPermissionsByTypeAsync(SLK.Dto.PermissionTypes type, CancellationToken cancellationToken = default)
         {
             var result = new List<PermissionsDto>();
             await UseReaderContextAsync(async ctx =>

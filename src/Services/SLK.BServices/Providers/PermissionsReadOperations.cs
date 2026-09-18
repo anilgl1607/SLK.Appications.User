@@ -38,7 +38,7 @@ namespace SLK.Services.Operations.Providers
             return _dtoMappers.ToModelList(dtos);
         }
 
-        public async Task<IList<PermissionsModel>> GetAllPermissionsAsync(CancellationToken cancellationToken = default)
+        public async Task<IList<SidebarMenuModel>> GetAllPermissionsAsync(CancellationToken cancellationToken = default)
         {
             var dtos = await _permissionsQueryRepository.GetAllPermissionsAsync(cancellationToken);
             return _dtoMappers.ToModelList(dtos);

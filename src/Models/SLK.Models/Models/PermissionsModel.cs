@@ -1,11 +1,11 @@
-﻿using Core.Data.Models;
+using Core.Data.Models;
 using System;
 using System.Collections.Generic;
 using System.Text;
 
 namespace SLK.Models
 {
-    public class PermissionsAssignModel:CommonErrorModel
+    public class PermissionsAssignModel : CommonErrorModel
     {
         public long RoleId { get; set; }
         public long UserId { get; set; }
@@ -30,7 +30,7 @@ namespace SLK.Models
         Action
     }
 
-    public class PermissionsModel:CommonErrorModel
+    public class PermissionsModel : CommonErrorModel
     {
         public long Id { get; set; }
         public long ParentId { get; set; }

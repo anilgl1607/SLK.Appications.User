@@ -81,7 +81,7 @@ namespace SLK.User.Api.Controllers
         }
 
         [HttpGet("permissions")]
-        [ProducesResponseType(typeof(IList<PermissionsModel>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(IList<SidebarMenuModel>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> GetAllPermissions(CancellationToken cancellationToken = default)
         {

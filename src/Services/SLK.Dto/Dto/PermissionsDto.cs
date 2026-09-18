@@ -1,4 +1,4 @@
-﻿namespace SLK.Dto
+namespace SLK.Dto
 {
     public class PermissionAssignDto
     {
