@@ -1,6 +1,7 @@
 using Core.Data.Models;
 using Core.Hosting.Interfaces;
 using SLK.DataAccess.Repositories.Contracts;
+using SLK.Dto;
 using SLK.Dto.Interfaces;
 using SLK.Models;
 using SLK.Services.Operations.Contracts;
@@ -48,6 +49,20 @@ namespace SLK.Services.Operations.Providers
         {
             var dtos = await _userQueryRepository.GetAllUsersAsync(cancellationToken);
             return System.Linq.Enumerable.ToList(System.Linq.Enumerable.Select(dtos, d => _dtoMappers.ToModel(d)));
+        }
+
+        public async Task<PaginatedResultModel<SearchBranchUserResultModel>> SearchBranchUsersAsync(FilterRequestModel filterRequest, CancellationToken cancellationToken = default)
+        {
+            if (filterRequest.Pagination == null) filterRequest.Pagination = PaginationModel.Default;
+
+            var filterdto = _commonMapper.ToDto(filterRequest);
+
+            var paginatedResult = await _userQueryRepository.SearchBranchUsersAsync(filterdto, cancellationToken);
+
+            return _commonMapper.ToPaginatedResultModel(
+                paginatedResult,
+                dto => _dtoMappers.ToModel(dto)
+            );
         }
     }
 }

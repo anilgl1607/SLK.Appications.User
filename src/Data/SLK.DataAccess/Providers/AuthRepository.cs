@@ -36,8 +36,9 @@ namespace SLK.DataAccess.Providers
             UserLoginDto? loginDto = null;
             await UseWriterContextAsync(async ctx =>
             {
-                loginDto = await (from ul in ctx.UserLogins
-                                  join u in ctx.Users on ul.UserId equals u.Id
+                loginDto = await (from ul in ctx.UserLogins.AsNoTracking()
+                                  join u in ctx.Users.AsNoTracking() on ul.UserId equals u.Id
+                                  join r in ctx.Roles.AsNoTracking() on ul.RoleId equals r.Id
                                   where ul.UserLoginName == loginUserId
                                   select new UserLoginDto
                                   {
@@ -45,6 +46,7 @@ namespace SLK.DataAccess.Providers
                                       UserId = ul.UserId,
                                       UserLoginName = ul.UserLoginName,
                                       RoleId = ul.RoleId,
+                                      RoleName= r.Name,
                                       PasswordHash = ul.PasswordHash,
                                       Email = u.Email,
                                       IsLocked = ul.IsLocked,

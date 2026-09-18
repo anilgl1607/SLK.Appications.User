@@ -8,6 +8,6 @@ namespace SLK.DataAccess.Contracts
     {
         Task<RoleDto> AddRoleAsync(RoleDto roleDto, CancellationToken cancellationToken);
         Task<RoleDto> UpdateRoleAsync(RoleDto roleDto, CancellationToken cancellationToken);
-        Task<bool> DeleteRoleAsync(long roleId, CancellationToken cancellationToken);
+        Task<bool> ChangeRoleStatusAsync(long roleId, int? status, CancellationToken cancellationToken);
     }
 }

@@ -33,7 +33,7 @@ namespace SLK.DataAccess.Repositories.Providers
             await UseReaderContextAsync(async ctx =>
             {
                 var branchEntity = await ctx.Branches.AsNoTracking()
-                    .FirstOrDefaultAsync(b => b.Id == id && b.Status == 0, cancellationToken);
+                    .FirstOrDefaultAsync(b => b.Id == id , cancellationToken);
 
                 if (branchEntity != null)
                 {
@@ -66,7 +66,8 @@ namespace SLK.DataAccess.Repositories.Providers
             await UseReaderContextAsync(async (ctx) =>
             {
                 var query = from b in ctx.Branches.AsNoTracking()
-                            where b.Status == 0
+                            join p in ctx.Branches.AsNoTracking() on b.ParentBranchId equals p.Id into parentGroup
+                            from p in parentGroup.DefaultIfEmpty() // This turns the inner join into a Left Join
                             select new SearchBranchResultDto
                             {
                                 Id = b.Id,
@@ -74,7 +75,11 @@ namespace SLK.DataAccess.Repositories.Providers
                                 Name = b.Name,
                                 Email = b.Email,
                                 BranchContactNumber = b.ContactNumber,
-                                BranchHeadName = b.BranchHead
+                                BranchHeadName = b.BranchHead,
+                                IsParent = b.IsParent,
+                                Status = b.Status,
+                                // Handled null safely for branches without parents
+                                PraentBranchName = p != null ? p.Name : string.Empty
                             };
 
                 var filterResults = ExpressionBuilder.GenerateQuery<SearchBranchResultDto>(requestDto.FilterGroups!, null!);

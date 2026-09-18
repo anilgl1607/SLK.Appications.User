@@ -46,6 +46,7 @@ namespace SLK.Dto
         public string? BranchHeadName { get; set; }
         public bool IsParent { get; set; }
         public string? PraentBranchName { get; set; }
+        public int Status { get; set; }
     }
 }
 

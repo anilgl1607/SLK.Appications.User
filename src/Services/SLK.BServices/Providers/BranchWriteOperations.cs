@@ -70,9 +70,9 @@ namespace SLK.BServices.Providers
             }
         }
 
-        public async Task<bool> DeleteBranchAsync(long branchId, CancellationToken cancellationToken)
+        public async Task<bool> ChangeBranchStatusAsync(long branchId, int? status, CancellationToken cancellationToken)
         {
-            return await _branchCommandRepository.DeleteBranchAsync(branchId, cancellationToken);
+            return await _branchCommandRepository.ChangeBranchStatusAsync(branchId, status, cancellationToken);
         }
 
         public async Task<BranchAssignInfo> AssignBranch(long userId, BranchAssignInfo branchAssignInfo, CancellationToken cancellationToken)

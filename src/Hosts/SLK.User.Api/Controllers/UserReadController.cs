@@ -95,5 +95,30 @@ namespace SLK.User.Api.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, "An unexpected error occurred.");
             }
         }
+
+        [HttpPost("user/branch-users/search")]
+        [HttpPost("branchassignusers")]
+        [ProducesResponseType(typeof(PaginatedResultModel<SearchBranchUserResultModel>), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        public async Task<IActionResult> SearchBranchUsers([FromBody] FilterRequestModel filterRequest, CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                var response = await _userReadOperations.SearchBranchUsersAsync(filterRequest, cancellationToken);
+                if (response == null)
+                {
+                    _logger.LogInformation("Their is no users with provided filter.");
+                    return StatusCode(StatusCodes.Status404NotFound, "Their is no users with provided filter.");
+                }
+                return StatusCode(StatusCodes.Status200OK, response);
+            }
+            catch (Exception e)
+            {
+                _logger.LogError(e, "Exception occurred while searching branch users");
+                return StatusCode(StatusCodes.Status500InternalServerError, e.Message);
+            }
+        }
     }
 }

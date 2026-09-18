@@ -37,21 +37,23 @@ namespace SLK.DataAccess.Repositories.Providers
             await UseReaderContextAsync(async ctx =>
             {
                 userDto = await (from u in ctx.Users.AsNoTracking()
-                                        join ul in ctx.UserLogins.AsNoTracking() on u.Id equals ul.UserId
-                                        where u.Id == id && ul.Status == 0
-                                        select new UserDto
-                                        {
-                                            Id = u.Id,
-                                            LoginUserName = ul.UserLoginName,
-                                            FirstName = u.FirstName,
-                                            LastName = u.LastName,
-                                            Email = u.Email,
-                                            ContactNumber = u.ContactNumber,
-                                            Dob = u.Dob,
-                                            Gender = u.Gender,
-                                            Address = u.Address,
-                                            RoleId = ul.RoleId                                            
-                                        }).FirstOrDefaultAsync(cancellationToken)??(UserDto)null!;
+                                 join ul in ctx.UserLogins.AsNoTracking() on u.Id equals ul.UserId
+                                 join r in ctx.Roles.AsNoTracking() on ul.RoleId equals r.Id
+                                 where u.Id == id
+                                 select new UserDto
+                                 {
+                                     Id = u.Id,
+                                     LoginUserName = ul.UserLoginName,
+                                     FirstName = u.FirstName,
+                                     LastName = u.LastName,
+                                     Email = u.Email,
+                                     ContactNumber = u.ContactNumber,
+                                     Dob = u.Dob,
+                                     Gender = u.Gender,
+                                     Address = u.Address,
+                                     RoleId = ul.RoleId,
+                                     RoleName = r.Name,
+                                 }).FirstOrDefaultAsync(cancellationToken) ?? (UserDto)null!;
             });
             return userDto;
         }
@@ -86,12 +88,14 @@ namespace SLK.DataAccess.Repositories.Providers
                                 Id = u.Id,
                                 LoginUserName = ul.UserLoginName,
                                 Role = r.Name,
-                                RoleId=ul.RoleId,
+                                RoleName = r.Name,
+                                RoleId = ul.RoleId,
                                 FirstName = u.FirstName,
                                 LastName = u.LastName,
                                 Email = u.Email,
                                 ContactNumber = u.ContactNumber,
-                                Dob = u.Dob
+                                Dob = u.Dob,
+                                Status = ul.Status
                             };
 
                 var filterResults = ExpressionBuilder.GenerateQuery<SearchUserResultDto>(requestDto.FilterGroups!, null!);
@@ -125,23 +129,96 @@ namespace SLK.DataAccess.Repositories.Providers
             await UseReaderContextAsync(async ctx =>
             {
                 result = await (from u in ctx.Users.AsNoTracking()
-                                         join ul in ctx.UserLogins.AsNoTracking() on u.Id equals ul.UserId
-                                         where ul.Status == 0
-                                         select new UserDto
-                                         {
-                                             Id = u.Id,
-                                             LoginUserName = ul.UserLoginName,
-                                             FirstName = u.FirstName,
-                                             LastName = u.LastName,
-                                             Email = u.Email,
-                                             ContactNumber = u.ContactNumber,
-                                             Dob = u.Dob,
-                                             Gender = u.Gender,
-                                             Address = u.Address,
-                                             RoleId = ul.RoleId
-                                         }).ToListAsync(cancellationToken);
+                                join ul in ctx.UserLogins.AsNoTracking() on u.Id equals ul.UserId
+                                where ul.Status == 0
+                                select new UserDto
+                                {
+                                    Id = u.Id,
+                                    LoginUserName = ul.UserLoginName,
+                                    FirstName = u.FirstName,
+                                    LastName = u.LastName,
+                                    Email = u.Email,
+                                    ContactNumber = u.ContactNumber,
+                                    Dob = u.Dob,
+                                    Gender = u.Gender,
+                                    Address = u.Address,
+                                    RoleId = ul.RoleId
+                                }).ToListAsync(cancellationToken);
             });
             return result;
+        }
+
+        public async Task<PaginatedResultDto<SearchBranchUserResultDto>> SearchBranchUsersAsync(FilterRequestDto filterRequest, CancellationToken cancellationToken = default)
+        {
+            if (filterRequest.FilterGroups?.FilterConditions != null &&
+                filterRequest.FilterGroups.FilterConditions.SelectMany(g => g.TextSearch).Any(f => f.FieldName?.ToLower() == "excluded"))
+            {
+                filterRequest.FilterGroups.FilterConditions = filterRequest.FilterGroups.FilterConditions
+                                .Select(condition =>
+                                {
+                                    condition.TextSearch = condition.TextSearch.Where(t => t.FieldName?.ToLower() != "excluded").ToList();
+                                    return condition;
+                                }).ToList();
+            }
+
+            return await GetSearchBranchUsersResultAsync(filterRequest);
+        }
+
+        private async Task<PaginatedResultDto<SearchBranchUserResultDto>> GetSearchBranchUsersResultAsync(FilterRequestDto filterRequest)
+        {
+            var response = new PaginatedResultDto<SearchBranchUserResultDto>();
+
+            await UseReaderContextAsync(async (ctx) =>
+            {
+                var query = from u in ctx.Users.AsNoTracking()
+                            join ul in ctx.UserLogins.AsNoTracking() on u.Id equals ul.UserId
+                            join r in ctx.Roles.AsNoTracking() on ul.RoleId equals r.Id
+                            join ba in ctx.BranchAssignings.AsNoTracking() on ul.Id equals ba.UserId into branchGroup
+                            from ba in branchGroup.DefaultIfEmpty()
+                            join b in ctx.Branches.AsNoTracking() on ba.BranchId equals b.Id into bGroup
+                            from b in bGroup.Where(x => x.Status == 0).DefaultIfEmpty()
+                            where ul.Status == 0
+                            select new SearchBranchUserResultDto
+                            {
+                                Id = u.Id,
+                                LoginUserName = ul.UserLoginName,
+                                RoleId = ul.RoleId,
+                                Role = r.Name,
+                                RoleName = r.Name,
+                                FirstName = u.FirstName,
+                                LastName = u.LastName,
+                                Email = u.Email,
+                                ContactNumber = u.ContactNumber,
+                                Dob = u.Dob,
+                                Status = ul.Status,
+                                IsBranchUser = ba != null && b != null,
+                                BranchId = b != null ? b.Id : null,
+                                BranchName = b != null ? b.Name : null
+                            };
+
+                var filterResults = ExpressionBuilder.GenerateQuery<SearchBranchUserResultDto>(filterRequest.FilterGroups!, null!);
+                if (filterResults != null)
+                {
+                    query = query.Where(filterResults);
+                    var generatedQuery = DbUtility.ApplySort(filterRequest.Sort, query);
+                    var paginationModel = filterRequest.Pagination != null ? new Core.Data.Models.PaginationModel
+                    {
+                        Skip = filterRequest.Pagination.Skip,
+                        Take = filterRequest.Pagination.Take,
+                        TotalCountRequired = filterRequest.Pagination.TotalCountRequired
+                    } : Core.Data.Models.PaginationModel.Default;
+                    response = await GetPaginatedResultAsync(generatedQuery, paginationModel);
+                }
+                else
+                {
+                    response = new PaginatedResultDto<SearchBranchUserResultDto>
+                    {
+                        TotalCount = 0,
+                        Items = new List<SearchBranchUserResultDto>()
+                    };
+                }
+            });
+            return response;
         }
     }
 }

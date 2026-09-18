@@ -49,6 +49,13 @@ namespace SLK.Services.Operations.Providers
             var dto = await _permissionsQueryRepository.GetPermissionByIdAsync(id, cancellationToken);
             return dto != null ? _dtoMappers.ToModel(dto) : null;
         }
+
+        public async Task<IList<PermissionsModel>> GetPermissionsByTypeAsync(PermissionTypes type, CancellationToken cancellationToken = default)
+        {
+            var dtoType = (SLK.Dto.PermissionTypes)(int)type;
+            var dtos = await _permissionsQueryRepository.GetPermissionsByTypeAsync(dtoType, cancellationToken);
+            return _dtoMappers.ToModelList(dtos);
+        }
     }
 }
 

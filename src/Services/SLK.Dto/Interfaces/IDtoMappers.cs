@@ -50,5 +50,17 @@ namespace SLK.Dto.Interfaces
 
         LoginTokenModel ToModel(LoginTokenDto dto);
         LoginTokenDto ToDto(LoginTokenModel model);
+
+        UserBranchAssignmentOverviewModel ToModel(UserBranchAssignmentOverviewDto dto);
+        UserBranchAssignmentOverviewDto ToDto(UserBranchAssignmentOverviewModel model);
+
+        UserBranchAssignmentItemModel ToModel(UserBranchAssignmentItemDto dto);
+        UserBranchAssignmentItemDto ToDto(UserBranchAssignmentItemModel model);
+
+        BranchSummaryModel ToModel(BranchSummaryDto dto);
+        BranchSummaryDto ToDto(BranchSummaryModel model);
+
+        SearchBranchUserResultModel ToModel(SearchBranchUserResultDto dto);
+        SearchBranchUserResultDto ToDto(SearchBranchUserResultModel model);
     }
 }

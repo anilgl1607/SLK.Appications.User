@@ -175,7 +175,7 @@ namespace SLK.DataAccess.Repositories.Providers
             bool isChanged = false;
             await UseWriterContextAsync(async ctx =>
             {
-                var user = await ctx.UserLogins.FirstOrDefaultAsync(u => u.Status == 0 && u.UserId == id, cancellationToken);
+                var user = await ctx.UserLogins.FirstOrDefaultAsync(u=>u.UserId == id, cancellationToken);
                 if (user != null)
                 {
                     user.Status = status;

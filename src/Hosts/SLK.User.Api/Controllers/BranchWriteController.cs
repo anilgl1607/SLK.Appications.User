@@ -100,12 +100,13 @@ namespace SLK.User.Api.Controllers
             }
         }
 
-        [HttpDelete("branch/{id:long}")]
-        [ProducesResponseType(typeof(bool), StatusCodes.Status204NoContent)]
+        [HttpPut("branch/{id:long}/change-status")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status499ClientClosedRequest)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> DeleteBranch(long id, CancellationToken cancellationToken = default)
+        public async Task<IActionResult> ChangeBranchStatus(long id, [FromBody] ChangeStatusModel? model = null, CancellationToken cancellationToken = default)
         {
             if (id <= 0)
             {
@@ -114,22 +115,27 @@ namespace SLK.User.Api.Controllers
 
             try
             {
-                var isDeleted = await _writeOperations.DeleteBranchAsync(id, cancellationToken);
-                if (!isDeleted)
+                var success = await _writeOperations.ChangeBranchStatusAsync(id, model?.Status, cancellationToken);
+                if (!success)
                 {
-                    return NotFound($"Branch with id {id} was not found or is already deleted.");
+                    return NotFound($"Branch with id {id} was not found.");
                 }
 
-                return StatusCode(StatusCodes.Status204NoContent);
+                return StatusCode(StatusCodes.Status200OK, "Branch status changed successfully.");
             }
             catch (KeyNotFoundException e)
             {
-                _logger.LogError(e, $"Branch not found with Id: {id}");
+                _logger.LogError(e, "Branch not found with Id: {BranchId}", id);
                 return StatusCode(StatusCodes.Status404NotFound, e.Message);
+            }
+            catch (OperationCanceledException)
+            {
+                _logger.LogWarning("Change Branch status request was canceled. BranchId: {BranchId}", id);
+                return StatusCode(StatusCodes.Status499ClientClosedRequest, "Request was canceled.");
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error occurred while deleting branch. BranchId: {BranchId}", id);
+                _logger.LogError(ex, "Error occurred while changing branch status. BranchId: {BranchId}", id);
                 return StatusCode(StatusCodes.Status500InternalServerError, "An unexpected error occurred.");
             }
         }

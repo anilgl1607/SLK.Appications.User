@@ -13,7 +13,7 @@ namespace SLK.Models
         public bool IsDeleted { get; set; }
     }
 
-    
+
 
     public class SearchRoleResultModel
     {
@@ -22,7 +22,8 @@ namespace SLK.Models
         public string? Name { get; set; }
         public string? Description { get; set; }
         public decimal Rank { get; set; }
+        public int Status { get; set; }
     }
 
-    
+
 }

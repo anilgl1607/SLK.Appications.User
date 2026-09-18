@@ -9,6 +9,7 @@ namespace SLK.DataAccess.MappingProfiles
     public partial class EntityMapper : IEntityMapper
     {
         [MapperIgnoreTarget(nameof(UserDto.RoleId))]
+        [MapperIgnoreTarget(nameof(UserDto.RoleName))]
         [MapperIgnoreTarget(nameof(UserDto.Status))]
         [MapperIgnoreTarget(nameof(UserDto.PasswordHash))]
         [MapperIgnoreTarget(nameof(UserDto.PasswordExpiry))]
@@ -19,6 +20,7 @@ namespace SLK.DataAccess.MappingProfiles
         public partial UserDto ToDto(UserEntity userEntity);
 
         [MapperIgnoreSource(nameof(UserDto.RoleId))]
+        [MapperIgnoreSource(nameof(UserDto.RoleName))]
         [MapperIgnoreSource(nameof(UserDto.Status))]
         [MapperIgnoreSource(nameof(UserDto.PasswordHash))]
         [MapperIgnoreSource(nameof(UserDto.PasswordExpiry))]
@@ -35,6 +37,7 @@ namespace SLK.DataAccess.MappingProfiles
         [MapperIgnoreSource(nameof(UserLoginEntity.UpdatedOn))]
         [MapperIgnoreSource(nameof(UserLoginEntity.FailedLoginAttempts))]
         [MapperIgnoreTarget(nameof(UserLoginDto.Email))]
+        [MapperIgnoreTarget(nameof(UserLoginDto.RoleName))]
         public partial UserLoginDto ToDto(UserLoginEntity userLoginEntity);
 
         [MapProperty(nameof(UserLoginDto.UserLoginName), nameof(UserLoginEntity.UserLoginName))]
@@ -44,6 +47,7 @@ namespace SLK.DataAccess.MappingProfiles
         [MapperIgnoreTarget(nameof(UserLoginEntity.UpdatedOn))]
         [MapperIgnoreTarget(nameof(UserLoginEntity.FailedLoginAttempts))]
         [MapperIgnoreSource(nameof(UserLoginDto.Email))]
+        [MapperIgnoreSource(nameof(UserLoginDto.RoleName))]
         public partial UserLoginEntity ToEntity(UserLoginDto userLoginDto);
 
         [MapperIgnoreTarget(nameof(RoleEntity.CreatedBy))]

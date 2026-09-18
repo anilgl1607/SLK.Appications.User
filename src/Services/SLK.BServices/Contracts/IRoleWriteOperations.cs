@@ -8,6 +8,6 @@ namespace SLK.BServices.Contracts
     {
         Task<RoleModel> AddRoleAsync(RoleModel roleModel, CancellationToken cancellationToken);
         Task<RoleModel> UpdateRoleAsync(RoleModel roleModel, CancellationToken cancellationToken);
-        Task<bool> DeleteRoleAsync(long roleId, CancellationToken cancellationToken);
+        Task<bool> ChangeRoleStatusAsync(long roleId, int? status, CancellationToken cancellationToken);
     }
 }
