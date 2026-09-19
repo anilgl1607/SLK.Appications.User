@@ -7,8 +7,8 @@ namespace SLK.BServices.Contracts
 {
     public interface IPermissionsReadOperations
     {
-        Task<IList<SidebarMenuModel>> GetSidebarMenuByRoleIdAsync(long roleId, CancellationToken cancellationToken = default);
-        Task<IList<SidebarMenuModel>> GetSidebarMenuByUserIdAsync(long userId, CancellationToken cancellationToken = default);
+        Task<IList<long>> GetPermissionsByRoleIdAsync(long roleId, CancellationToken cancellationToken = default);
+        Task<IList<long>> GetPermissionsByUserIdAsync(long userId, CancellationToken cancellationToken = default);
         Task<IList<SidebarMenuModel>> GetAllPermissionsAsync(CancellationToken cancellationToken = default);
         Task<PermissionsModel?> GetPermissionByIdAsync(long id, CancellationToken cancellationToken = default);
         Task<IList<PermissionsModel>> GetPermissionsByTypeAsync(PermissionTypes type, CancellationToken cancellationToken = default);

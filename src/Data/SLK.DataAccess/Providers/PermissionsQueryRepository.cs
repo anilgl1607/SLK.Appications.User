@@ -31,52 +31,34 @@ namespace SLK.DataAccess.Repositories.Providers
             return new UserContext(connectionString, loggerFactory);
         }
 
-        public async Task<IList<SidebarMenuDto>> GetSidebarMenuByRoleIdAsync(long roleId, CancellationToken cancellationToken = default)
+        public async Task<IList<long>> GetPermissionsByRoleIdAsync(long roleId, CancellationToken cancellationToken = default)
         {
-            IList<SidebarMenuDto> result = new List<SidebarMenuDto>();
+            IList<long> result = new List<long>();
             await UseReaderContextAsync(async ctx =>
             {
-                var allowedPermissionIds = await ctx.RolePermissions
+                result = await ctx.RolePermissions
                     .AsNoTracking()
                     .Where(rp => rp.RoleId == roleId)
                     .Select(rp => rp.PermissionId)
+                    .Distinct()
                     .ToListAsync(cancellationToken);
-
-                result = await BuildSidebarTreeAsync(ctx, allowedPermissionIds, cancellationToken);
             });
             return result;
         }
 
-        public async Task<IList<SidebarMenuDto>> GetSidebarMenuByUserIdAsync(long userId, CancellationToken cancellationToken = default)
+        public async Task<IList<long>> GetPermissionsByUserIdAsync(long userId, CancellationToken cancellationToken = default)
         {
-            IList<SidebarMenuDto> result = new List<SidebarMenuDto>();
+            IList<long> result = new List<long>();
             await UseReaderContextAsync(async ctx =>
             {
-                var allowedPermissionIds = await ctx.RolePermissions
+                result = await ctx.RolePermissions
                     .AsNoTracking()
                     .Where(rp => rp.UserId == userId)
                     .Select(rp => rp.PermissionId)
+                    .Distinct()
                     .ToListAsync(cancellationToken);
-
-                result = await BuildSidebarTreeAsync(ctx, allowedPermissionIds, cancellationToken);
             });
             return result;
-        }
-
-        private async Task<IList<SidebarMenuDto>> BuildSidebarTreeAsync(UserContext ctx, List<long> allowedPermissionIds, CancellationToken cancellationToken)
-        {
-            if (allowedPermissionIds == null || allowedPermissionIds.Count == 0)
-            {
-                return new List<SidebarMenuDto>();
-            }
-
-            var rawPermissions = await ctx.Permissions
-                .AsNoTracking()
-                .Where(p => p.Status == 0 && allowedPermissionIds.Contains(p.Id))
-                .OrderBy(p => p.Order)
-                .ToListAsync(cancellationToken);
-
-            return BuildSidebarTree(rawPermissions);
         }
 
         private IList<SidebarMenuDto> BuildSidebarTree(List<PermissionsEntity> rawPermissions)
