@@ -1,4 +1,5 @@
 using Asp.Versioning;
+using Core.Security;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using SLK.BServices.Contracts;
@@ -13,6 +14,7 @@ namespace SLK.User.Api.Controllers
     [Route("eapi-permissions/v{version:apiVersion}")]
     [ApiVersion("1")]
     [ApiController]
+    [AuthenticateUser]
     public class PermissionsReadController : ControllerBase
     {
         private readonly IPermissionsReadOperations _permissionsReadOperations;
@@ -24,8 +26,8 @@ namespace SLK.User.Api.Controllers
             _logger = logger;
         }
 
-        [HttpGet("sidebar/role/{roleId:long}")]
-        [ProducesResponseType(typeof(IList<SidebarMenuModel>), StatusCodes.Status200OK)]
+        [HttpGet("permissions/role/{roleId:long}")]
+        [ProducesResponseType(typeof(IList<long>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> GetPermissionsByRoleId(long roleId, CancellationToken cancellationToken = default)
@@ -37,8 +39,8 @@ namespace SLK.User.Api.Controllers
 
             try
             {
-                var sidebar = await _permissionsReadOperations.GetSidebarMenuByRoleIdAsync(roleId, cancellationToken);
-                return StatusCode(StatusCodes.Status200OK, sidebar);
+                var permissionIds = await _permissionsReadOperations.GetPermissionsByRoleIdAsync(roleId, cancellationToken);
+                return StatusCode(StatusCodes.Status200OK, permissionIds);
             }
             catch (OperationCanceledException)
             {
@@ -47,13 +49,13 @@ namespace SLK.User.Api.Controllers
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error occurred while fetching sidebar for role. RoleId: {RoleId}", roleId);
+                _logger.LogError(ex, "Error occurred while fetching permissions for role. RoleId: {RoleId}", roleId);
                 return StatusCode(StatusCodes.Status500InternalServerError, "An unexpected error occurred.");
             }
         }
 
-        [HttpGet("sidebar/user/{userId:long}")]
-        [ProducesResponseType(typeof(IList<SidebarMenuModel>), StatusCodes.Status200OK)]
+        [HttpGet("permissions/user/{userId:long}")]
+        [ProducesResponseType(typeof(IList<long>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> GetPermissionsByUserId(long userId, CancellationToken cancellationToken = default)
@@ -65,8 +67,8 @@ namespace SLK.User.Api.Controllers
 
             try
             {
-                var sidebar = await _permissionsReadOperations.GetSidebarMenuByUserIdAsync(userId, cancellationToken);
-                return StatusCode(StatusCodes.Status200OK, sidebar);
+                var permissionIds = await _permissionsReadOperations.GetPermissionsByUserIdAsync(userId, cancellationToken);
+                return StatusCode(StatusCodes.Status200OK, permissionIds);
             }
             catch (OperationCanceledException)
             {
@@ -75,13 +77,13 @@ namespace SLK.User.Api.Controllers
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error occurred while fetching sidebar for user. UserId: {UserId}", userId);
+                _logger.LogError(ex, "Error occurred while fetching permissions for user. UserId: {UserId}", userId);
                 return StatusCode(StatusCodes.Status500InternalServerError, "An unexpected error occurred.");
             }
         }
 
         [HttpGet("permissions")]
-        [ProducesResponseType(typeof(IList<PermissionsModel>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(IList<SidebarMenuModel>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> GetAllPermissions(CancellationToken cancellationToken = default)
         {

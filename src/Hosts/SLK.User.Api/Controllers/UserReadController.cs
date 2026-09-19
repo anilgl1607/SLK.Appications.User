@@ -1,11 +1,14 @@
 using Asp.Versioning;
 using Core.Data.Models;
+using Core.Security;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SLK.Models;
 using SLK.Services.Operations.Contracts;
 
 namespace SLK.User.Api.Controllers
 {
+    [AuthenticateUser]
     [Route("eapi-user/v{version:apiVersion}")]
     [ApiVersion("1")]
     [ApiController]
@@ -19,7 +22,7 @@ namespace SLK.User.Api.Controllers
             _userReadOperations = userReadOperations;
             _logger = logger;
         }
-
+        [LoginAuthorizer(14)]
         [HttpGet("user/{id:long}")]
         [ProducesResponseType(typeof(UserModel), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -27,6 +30,7 @@ namespace SLK.User.Api.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> GetUserById(long id, CancellationToken cancellationToken = default)
         {
+            var dd = HttpContext.Request;
             if (id <= 0)
             {
                 return StatusCode(StatusCodes.Status400BadRequest, "A valid user ID is required.");

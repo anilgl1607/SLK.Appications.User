@@ -26,19 +26,17 @@ namespace SLK.Services.Operations.Providers
             _logger = logger;
         }
 
-        public async Task<IList<SidebarMenuModel>> GetSidebarMenuByRoleIdAsync(long roleId, CancellationToken cancellationToken = default)
+        public async Task<IList<long>> GetPermissionsByRoleIdAsync(long roleId, CancellationToken cancellationToken = default)
         {
-            var dtos = await _permissionsQueryRepository.GetSidebarMenuByRoleIdAsync(roleId, cancellationToken);
-            return _dtoMappers.ToModelList(dtos);
+            return await _permissionsQueryRepository.GetPermissionsByRoleIdAsync(roleId, cancellationToken);
         }
 
-        public async Task<IList<SidebarMenuModel>> GetSidebarMenuByUserIdAsync(long userId, CancellationToken cancellationToken = default)
+        public async Task<IList<long>> GetPermissionsByUserIdAsync(long userId, CancellationToken cancellationToken = default)
         {
-            var dtos = await _permissionsQueryRepository.GetSidebarMenuByUserIdAsync(userId, cancellationToken);
-            return _dtoMappers.ToModelList(dtos);
+            return await _permissionsQueryRepository.GetPermissionsByUserIdAsync(userId, cancellationToken);
         }
 
-        public async Task<IList<PermissionsModel>> GetAllPermissionsAsync(CancellationToken cancellationToken = default)
+        public async Task<IList<SidebarMenuModel>> GetAllPermissionsAsync(CancellationToken cancellationToken = default)
         {
             var dtos = await _permissionsQueryRepository.GetAllPermissionsAsync(cancellationToken);
             return _dtoMappers.ToModelList(dtos);

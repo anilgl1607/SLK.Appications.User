@@ -346,24 +346,24 @@
 
 ### 4.4. Permissions & Sidebar Navigation API
 
-#### 4.4.1 Get Sidebar Tree for Role
+#### 4.4.1 Get Assigned Permission IDs for Role
 
-- **Endpoint**: `GET /eapi-permissions/v1/sidebar/role/{roleId}`
-- **Description**: Generates the nested hierarchical menu structure (`MODULE` -> `MENU` -> `SUBMENU`) assigned to the specified role. Excludes `ACTION` types.
+- **Endpoint**: `GET /eapi-permissions/v1/permissions/role/{roleId}` (Alias: `GET /eapi-permissions/v1/sidebar/role/{roleId}`)
+- **Description**: Retrieves the list of active permission IDs assigned to the specified role.
 - **URL Parameters**:
   - `roleId` (long, required): Role ID.
 - **Responses**:
-  - `200 OK`: Array of `SidebarMenuModel` (with nested `children`)
+  - `200 OK`: Array of `long` (e.g. `[1, 2, 7, 8, 12]`)
   - `400 BadRequest`: Invalid `roleId`.
 
-#### 4.4.2 Get Sidebar Tree for User
+#### 4.4.2 Get Assigned Permission IDs for User
 
-- **Endpoint**: `GET /eapi-permissions/v1/sidebar/user/{userId}`
-- **Description**: Generates the nested hierarchical menu structure (`MODULE` -> `MENU` -> `SUBMENU`) assigned directly to the specified user. Excludes `ACTION` types.
+- **Endpoint**: `GET /eapi-permissions/v1/permissions/user/{userId}` (Alias: `GET /eapi-permissions/v1/sidebar/user/{userId}`)
+- **Description**: Retrieves the list of active permission IDs assigned directly to the specified user.
 - **URL Parameters**:
   - `userId` (long, required): User ID.
 - **Responses**:
-  - `200 OK`: Array of `SidebarMenuModel`
+  - `200 OK`: Array of `long` (e.g. `[1, 2, 7, 8, 12]`)
   - `400 BadRequest`: Invalid `userId`.
 
 #### 4.4.3 Get All Permissions

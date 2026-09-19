@@ -6,6 +6,7 @@ using SLK.DataAccess.MappingProfiles;
 using SLK.DataAccess.Repositories.Contracts;
 using SLK.Dto;
 using SLK.EfCore;
+using SLK.EfCore.Entities;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -30,50 +31,42 @@ namespace SLK.DataAccess.Repositories.Providers
             return new UserContext(connectionString, loggerFactory);
         }
 
-        public async Task<IList<SidebarMenuDto>> GetSidebarMenuByRoleIdAsync(long roleId, CancellationToken cancellationToken = default)
+        public async Task<IList<long>> GetPermissionsByRoleIdAsync(long roleId, CancellationToken cancellationToken = default)
         {
-            IList<SidebarMenuDto> result = new List<SidebarMenuDto>();
+            IList<long> result = new List<long>();
             await UseReaderContextAsync(async ctx =>
             {
-                var allowedPermissionIds = await ctx.RolePermissions
+                result = await ctx.RolePermissions
                     .AsNoTracking()
                     .Where(rp => rp.RoleId == roleId)
                     .Select(rp => rp.PermissionId)
+                    .Distinct()
                     .ToListAsync(cancellationToken);
-
-                result = await BuildSidebarTreeAsync(ctx, allowedPermissionIds, cancellationToken);
             });
             return result;
         }
 
-        public async Task<IList<SidebarMenuDto>> GetSidebarMenuByUserIdAsync(long userId, CancellationToken cancellationToken = default)
+        public async Task<IList<long>> GetPermissionsByUserIdAsync(long userId, CancellationToken cancellationToken = default)
         {
-            IList<SidebarMenuDto> result = new List<SidebarMenuDto>();
+            IList<long> result = new List<long>();
             await UseReaderContextAsync(async ctx =>
             {
-                var allowedPermissionIds = await ctx.RolePermissions
+                result = await ctx.RolePermissions
                     .AsNoTracking()
                     .Where(rp => rp.UserId == userId)
                     .Select(rp => rp.PermissionId)
+                    .Distinct()
                     .ToListAsync(cancellationToken);
-
-                result = await BuildSidebarTreeAsync(ctx, allowedPermissionIds, cancellationToken);
             });
             return result;
         }
 
-        private async Task<IList<SidebarMenuDto>> BuildSidebarTreeAsync(UserContext ctx, List<long> allowedPermissionIds, CancellationToken cancellationToken)
+        private IList<SidebarMenuDto> BuildSidebarTree(List<PermissionsEntity> rawPermissions)
         {
-            if (allowedPermissionIds == null || allowedPermissionIds.Count == 0)
+            if (rawPermissions == null || rawPermissions.Count == 0)
             {
                 return new List<SidebarMenuDto>();
             }
-
-            var rawPermissions = await ctx.Permissions
-                .AsNoTracking()
-                .Where(p => p.Status == 0 && allowedPermissionIds.Contains(p.Id))
-                .OrderBy(p => p.Order)
-                .ToListAsync(cancellationToken);
 
             var flatPermissions = rawPermissions
                 .Select(p => new SidebarMenuDto
@@ -113,16 +106,18 @@ namespace SLK.DataAccess.Repositories.Providers
             }
         }
 
-        public async Task<IList<PermissionsDto>> GetAllPermissionsAsync(CancellationToken cancellationToken = default)
+        public async Task<IList<SidebarMenuDto>> GetAllPermissionsAsync(CancellationToken cancellationToken = default)
         {
-            var result = new List<PermissionsDto>();
+            IList<SidebarMenuDto> result = new List<SidebarMenuDto>();
             await UseReaderContextAsync(async ctx =>
             {
-                var permissions = await ctx.Permissions.AsNoTracking()
+                var rawPermissions = await ctx.Permissions
+                    .AsNoTracking()
                     .Where(p => p.Status == 0)
+                    .OrderBy(p => p.Order)
                     .ToListAsync(cancellationToken);
 
-                result = permissions.Select(p => _entityMapper.ToDto(p)).ToList();
+                result = BuildSidebarTree(rawPermissions);
             });
             return result;
         }
@@ -143,16 +138,16 @@ namespace SLK.DataAccess.Repositories.Providers
             return result;
         }
 
-        public async Task<IList<PermissionsDto>> GetPermissionsByTypeAsync(PermissionTypes type, CancellationToken cancellationToken = default)
+        public async Task<IList<PermissionsDto>> GetPermissionsByTypeAsync(SLK.Dto.PermissionTypes type, CancellationToken cancellationToken = default)
         {
             var result = new List<PermissionsDto>();
             await UseReaderContextAsync(async ctx =>
             {
                 var entityType = (SLK.EfCore.Entities.PermissionTypes)(int)type;
                 var permissionsquery = (from p in ctx.Permissions
-                                   where p.Status == 0 && p.PermissionType.Equals(entityType)
-                                   orderby p.Order
-                                   select p);
+                                        where p.Status == 0 && p.PermissionType.Equals(entityType)
+                                        orderby p.Order
+                                        select p);
                 var permissions = await permissionsquery.ToListAsync(cancellationToken);
                 result = permissions.Select(p => _entityMapper.ToDto(p)).ToList();
             });

@@ -1,5 +1,6 @@
 using Asp.Versioning;
 using Core.Data.Models;
+using Core.Security;
 using Microsoft.AspNetCore.Mvc;
 using SLK.Models;
 using SLK.Services.Operations.Contracts;
@@ -9,6 +10,7 @@ namespace SLK.User.Api.Controllers
     [Route("eapi-branch/v{version:apiVersion}")]
     [ApiVersion("1")]
     [ApiController]
+    [AuthenticateUser]
     public class BranchReadController : ControllerBase
     {
         private readonly IBranchReadOperations _branchReadOperations;
@@ -55,6 +57,7 @@ namespace SLK.User.Api.Controllers
             }
         }
 
+        [LoginAuthorizer(13)]
         [HttpPost("branch/search")]
         [ProducesResponseType(typeof(PaginatedResultModel<SearchBranchResultModel>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]

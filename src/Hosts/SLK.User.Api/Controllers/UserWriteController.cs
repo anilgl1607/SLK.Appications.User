@@ -1,10 +1,13 @@
 using Asp.Versioning;
+using Core.Security;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SLK.Models;
 using SLK.Services.Operations.Contracts;
 
 namespace SLK.User.Api.Controllers
 {
+    [AuthenticateUser]
     [Route("eapi-user/v{version:apiVersion}")]
     [ApiVersion("1")]
     [ApiController]
@@ -164,6 +167,7 @@ namespace SLK.User.Api.Controllers
             }
         }
 
+        [LoginAuthorizer(15)]
         [HttpPut("user/{id:long}/change-password")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]

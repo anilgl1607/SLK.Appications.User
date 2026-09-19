@@ -1,9 +1,10 @@
-﻿namespace SLK.Dto
+namespace SLK.Dto
 {
     public class PermissionAssignDto
     {
         public long RoleId { get; set; }
         public long UserId { get; set; }
+        public long PermissionAssignmentId { get; set; }
         public IList<RolePermissionsDto> Permissions { get; set; }
         public PermissionAssignDto()
         {
@@ -13,7 +14,6 @@
 
     public class RolePermissionsDto
     {
-        public long PermissionAssignmentId { get; set; }
         public long PermissionId { get; set; }
     }
 

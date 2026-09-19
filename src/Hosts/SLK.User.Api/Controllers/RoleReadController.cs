@@ -1,5 +1,6 @@
 using Asp.Versioning;
 using Core.Data.Models;
+using Core.Security;
 using Microsoft.AspNetCore.Mvc;
 using SLK.Models;
 using SLK.Services.Operations.Contracts;
@@ -9,6 +10,7 @@ namespace SLK.User.Api.Controllers
     [Route("eapi-role/v{version:apiVersion}")]
     [ApiVersion("1")]
     [ApiController]
+    [AuthenticateUser]
     public class RoleReadController : ControllerBase
     {
         private readonly IRoleReadOperations _roleReadOperations;
