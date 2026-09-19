@@ -1,20 +1,22 @@
-using System;
-using System.Collections.Generic;
-using System.Threading;
-using System.Threading.Tasks;
 using Asp.Versioning;
+using Core.Security;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using SLK.BServices.Contracts;
 using SLK.Models;
 using SLK.Services.Operations.Contracts;
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace SLK.User.Api.Controllers
 {
     [Route("eapi-systemconfig/v{version:apiVersion}")]
     [ApiVersion("1")]
     [ApiController]
+    [AuthenticateUser]
     public class SystemConfigController : ControllerBase
     {
         private readonly ISystemConfigReadOperations _readOperations;

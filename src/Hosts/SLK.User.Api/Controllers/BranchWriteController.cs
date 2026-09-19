@@ -9,6 +9,7 @@ namespace SLK.User.Api.Controllers
     [Route("eapi-branch/v{version:apiVersion}")]
     [ApiVersion("1")]
     [ApiController]
+    [AuthenticateUser]
     public class BranchWriteController : ControllerBase
     {
         private readonly IBranchWriteOperations _writeOperations;
@@ -20,6 +21,7 @@ namespace SLK.User.Api.Controllers
             _logger = logger;
         }
 
+        [LoginAuthorizer(11)]
         [HttpPost("branch")]
         [ProducesResponseType(typeof(BranchModel), StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]

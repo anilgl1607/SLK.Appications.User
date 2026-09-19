@@ -1,4 +1,5 @@
 using Asp.Versioning;
+using Core.Security;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using SLK.BServices.Contracts;
@@ -13,6 +14,7 @@ namespace SLK.User.Api.Controllers
     [Route("eapi-permissions/v{version:apiVersion}")]
     [ApiVersion("1")]
     [ApiController]
+    [AuthenticateUser]
     public class PermissionsReadController : ControllerBase
     {
         private readonly IPermissionsReadOperations _permissionsReadOperations;
@@ -25,7 +27,6 @@ namespace SLK.User.Api.Controllers
         }
 
         [HttpGet("permissions/role/{roleId:long}")]
-        [HttpGet("sidebar/role/{roleId:long}")]
         [ProducesResponseType(typeof(IList<long>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
@@ -54,7 +55,6 @@ namespace SLK.User.Api.Controllers
         }
 
         [HttpGet("permissions/user/{userId:long}")]
-        [HttpGet("sidebar/user/{userId:long}")]
         [ProducesResponseType(typeof(IList<long>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]

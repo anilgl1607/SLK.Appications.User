@@ -1,5 +1,6 @@
 using Asp.Versioning;
 using Core.Data.Models;
+using Core.Security;
 using Microsoft.AspNetCore.Mvc;
 using SLK.Models;
 using SLK.Services.Operations.Contracts;
@@ -9,6 +10,7 @@ namespace SLK.User.Api.Controllers
     [Route("eapi-role/v{version:apiVersion}")]
     [ApiVersion("1")]
     [ApiController]
+    [AuthenticateUser]
     public class RoleReadController : ControllerBase
     {
         private readonly IRoleReadOperations _roleReadOperations;
@@ -55,6 +57,7 @@ namespace SLK.User.Api.Controllers
             }
         }
 
+        [LoginAuthorizer(9)]
         [HttpPost("role/search")]
         [ProducesResponseType(typeof(PaginatedResultModel<SearchRoleResultModel>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
