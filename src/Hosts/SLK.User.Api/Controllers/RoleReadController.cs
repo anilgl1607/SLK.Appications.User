@@ -57,7 +57,6 @@ namespace SLK.User.Api.Controllers
             }
         }
 
-        [LoginAuthorizer(9)]
         [HttpPost("role/search")]
         [ProducesResponseType(typeof(PaginatedResultModel<SearchRoleResultModel>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
