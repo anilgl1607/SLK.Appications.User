@@ -42,9 +42,9 @@ namespace SLK.BServices.Providers
             return resultDto != null ? _dtoMappers.ToModel(resultDto) : null!;
         }
 
-        public async Task<bool> DeletePermissionsAsync(long permissionId, CancellationToken cancellationToken)
+        public async Task<bool> PermissionStatusChangeAsync(long permissionId, int status, CancellationToken cancellationToken)
         {
-            return await _permissionsCommandRepository.DeletePermissionsAsync(permissionId, cancellationToken);
+            return await _permissionsCommandRepository.PermissionStatusChangeAsync(permissionId, status, cancellationToken);
         }
 
         public async Task<bool> RevokePermissionAsync(RevokePermissionModel model, CancellationToken cancellationToken = default)

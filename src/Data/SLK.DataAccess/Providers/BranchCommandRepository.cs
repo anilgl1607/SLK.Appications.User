@@ -1,5 +1,8 @@
 using Core.Data;
+using Core.Data.Entity;
 using Core.Data.Interfaces;
+using Core.Security.Extensions;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using SLK.DataAccess.Contracts;
@@ -13,13 +16,17 @@ namespace SLK.DataAccess.Providers
     public class BranchCommandRepository : CommonContext<UserContext>, IBranchCommandRepository
     {
         private readonly IEntityMapper _entityMapper;
+        private readonly HttpContext _httpContext;
 
         public BranchCommandRepository(
             IConnectionStringProvider connectionStringProvider,
             ILoggerFactory loggerFactory,
+            IHttpContextAccessor contextAccessor,
             IEntityMapper entityMapper) : base(connectionStringProvider, loggerFactory, "UserWriteOnly")
         {
             _entityMapper = entityMapper;
+            _httpContext = contextAccessor.HttpContext ?? throw new ArgumentNullException(nameof(contextAccessor.HttpContext));
+
         }
 
         protected override UserContext GetContext(string connectionString, ILoggerFactory loggerFactory)
@@ -54,6 +61,8 @@ namespace SLK.DataAccess.Providers
                 }
 
                 var branchEntity = _entityMapper.ToEntity(branchDto);
+
+                await DbUtility.ApplyAuditInfo(branchEntity, true, _httpContext);
 
                 await ctx.Branches.AddAsync(branchEntity, cancellationToken);
                 await ctx.SaveChangesAsync(cancellationToken);
@@ -96,6 +105,8 @@ namespace SLK.DataAccess.Providers
                     throw new InvalidOperationException("Already branch exists with same name");
                 }
 
+                await DbUtility.ApplyAuditInfo(existingBranch, false, _httpContext);
+
                 existingBranch.Code = branchDto.Code;
                 existingBranch.Name = branchDto.Name;
                 existingBranch.Address = branchDto.Address;
@@ -126,6 +137,7 @@ namespace SLK.DataAccess.Providers
                 {
                     branchEntity.Status = status.HasValue ? status.Value : (branchEntity.Status == 0 ? 1 : 0);
                     branchEntity.UpdatedOn = DateTime.Now;
+                    await DbUtility.ApplyAuditInfo(branchEntity, false, _httpContext);
                     ctx.Branches.Update(branchEntity);
                     await ctx.SaveChangesAsync(cancellationToken);
                     result = true;
@@ -201,6 +213,7 @@ namespace SLK.DataAccess.Providers
                             CreatedOn = DateTime.Now,
                             UpdatedOn = DateTime.Now
                         };
+                        await DbUtility.ApplyAuditInfo(newEntity, true, _httpContext);
                         await ctx.BranchAssignings.AddAsync(newEntity, cancellationToken);
                         resultEntities.Add(newEntity);
                     }
@@ -220,5 +233,6 @@ namespace SLK.DataAccess.Providers
             assignDto.UserId = userId;
             return assignDto;
         }
+
     }
 }

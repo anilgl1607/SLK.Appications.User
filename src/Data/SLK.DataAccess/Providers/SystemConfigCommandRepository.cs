@@ -1,5 +1,6 @@
 using Core.Data;
 using Core.Data.Interfaces;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using SLK.DataAccess.Contracts;
@@ -15,13 +16,16 @@ namespace SLK.DataAccess.Providers
     public class SystemConfigCommandRepository : CommonContext<UserContext>, ISystemConfigCommandRepository
     {
         private readonly IEntityMapper _entityMapper;
+        private readonly HttpContext _httpContext;
 
         public SystemConfigCommandRepository(
             IConnectionStringProvider connectionStringProvider,
             ILoggerFactory loggerFactory,
+            IHttpContextAccessor httpContextAccessor,
             IEntityMapper entityMapper) : base(connectionStringProvider, loggerFactory, "UserWriteOnly")
         {
             _entityMapper = entityMapper;
+            _httpContext = httpContextAccessor.HttpContext!;
         }
 
         protected override UserContext GetContext(string connectionString, ILoggerFactory loggerFactory)
@@ -34,6 +38,8 @@ namespace SLK.DataAccess.Providers
             await UseWriterContextAsync(async ctx =>
             {
                 var entity = _entityMapper.ToEntity(systemConfigDto);
+
+                await DbUtility.ApplyAuditInfo(entity, isNew: true, _httpContext);
 
                 await ctx.SystemConfigs.AddAsync(entity, cancellationToken);
                 await ctx.SaveChangesAsync(cancellationToken);
@@ -61,6 +67,8 @@ namespace SLK.DataAccess.Providers
                 existing.Prefix2 = systemConfigDto.Prefix2;
                 existing.Prefix3 = systemConfigDto.Prefix3;
                 existing.Prefix4 = systemConfigDto.Prefix4;
+
+                await DbUtility.ApplyAuditInfo(existing, false, _httpContext);
 
                 ctx.SystemConfigs.Update(existing);
                 await ctx.SaveChangesAsync(cancellationToken);

@@ -1,5 +1,6 @@
 using Core.Data;
 using Core.Data.Interfaces;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using SLK.DataAccess.MappingProfiles;
@@ -13,13 +14,16 @@ namespace SLK.DataAccess.Repositories.Providers
     public class UserCommandRepository : CommonContext<UserContext>, IUserCommandRepository
     {
         private readonly IEntityMapper _entityMapper;
+        private readonly HttpContext _httpContext;
 
         public UserCommandRepository(
             IConnectionStringProvider connectionStringProvider,
             ILoggerFactory loggerFactory,
+            IHttpContextAccessor httpContextAccessor,
             IEntityMapper entityMapper) : base(connectionStringProvider, loggerFactory, "UserWriteOnly")
         {
             _entityMapper = entityMapper;
+            _httpContext = httpContextAccessor.HttpContext!;
         }
 
         protected override UserContext GetContext(string connectionString, ILoggerFactory loggerFactory)
@@ -54,6 +58,8 @@ namespace SLK.DataAccess.Repositories.Providers
                 }
 
                 var userEntity = _entityMapper.ToEntity(userDto);
+
+                await DbUtility.ApplyAuditInfo(userEntity, isNew: true, _httpContext);
 
                 await ctx.Users.AddAsync(userEntity, cancellationToken);
                 await ctx.SaveChangesAsync(cancellationToken);
@@ -129,7 +135,8 @@ namespace SLK.DataAccess.Repositories.Providers
                 userEntity.ContactNumber = userDto.ContactNumber;
                 userEntity.Address = userDto.Address;
                     
-                userEntity.UpdatedOn = DateTime.Now;
+                await DbUtility.ApplyAuditInfo(userEntity, isNew: false, _httpContext);
+
                 ctx.Update(userEntity);
                 await ctx.SaveChangesAsync(cancellationToken);
 
@@ -163,6 +170,7 @@ namespace SLK.DataAccess.Repositories.Providers
                 }
 
                 userEntity.Status = 1;
+                await DbUtility.ApplyAuditInfo(userEntity, isNew: false, _httpContext);
                 await ctx.SaveChangesAsync(cancellationToken);
                 isDeleted = true;
             }, true);
@@ -179,6 +187,7 @@ namespace SLK.DataAccess.Repositories.Providers
                 if (user != null)
                 {
                     user.Status = status;
+                    await DbUtility.ApplyAuditInfo(user, isNew: false, _httpContext);
                     ctx.UserLogins.Update(user);
                     await ctx.SaveChangesAsync(cancellationToken);
                     isChanged = true;
@@ -196,6 +205,8 @@ namespace SLK.DataAccess.Repositories.Providers
                 if (userLogin != null)
                 {
                     userLogin.PasswordHash = hashedPassword;
+
+                    await DbUtility.ApplyAuditInfo(userLogin, isNew: false, _httpContext);
                     ctx.UserLogins.Update(userLogin);
                     await ctx.SaveChangesAsync(cancellationToken);
                     isChanged = true;

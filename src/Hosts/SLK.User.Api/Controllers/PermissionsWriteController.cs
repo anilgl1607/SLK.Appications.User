@@ -91,12 +91,12 @@ namespace SLK.User.Api.Controllers
             }
         }
 
-        [HttpDelete("permissions/{id:long}")]
+        [HttpPost("StatusChanges/{id:long}")]
         [ProducesResponseType(typeof(bool), StatusCodes.Status204NoContent)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> DeletePermissions(long id, CancellationToken cancellationToken = default)
+        public async Task<IActionResult> PermissionStatusChange(long id, [FromBody] ChangeStatusModel? model = null, CancellationToken cancellationToken = default)
         {
             if (id <= 0)
             {
@@ -104,7 +104,7 @@ namespace SLK.User.Api.Controllers
             }
             try
             {
-                var success = await _permissionsWriteOperations.DeletePermissionsAsync(id, cancellationToken);
+                var success = await _permissionsWriteOperations.PermissionStatusChangeAsync(id, model?.Status??0, cancellationToken);
                 if (!success)
                 {
                     return StatusCode(StatusCodes.Status404NotFound, $"Permission with ID {id} not found.");

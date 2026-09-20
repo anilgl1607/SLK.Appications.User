@@ -1,24 +1,30 @@
 using Core.Data;
 using Core.Data.Interfaces;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using SLK.DataAccess.Contracts;
 using SLK.DataAccess.MappingProfiles;
 using SLK.Dto;
 using SLK.EfCore;
+using SLK.EfCore.Entities;
 
 namespace SLK.DataAccess.Providers
 {
     public class PermissionsCommandRepository : CommonContext<UserContext>, IPermissionsCommandRepository
     {
         private readonly IEntityMapper _entityMapper;
+        private HttpContext _httpContext;
 
         public PermissionsCommandRepository(
             IConnectionStringProvider connectionStringProvider,
             ILoggerFactory loggerFactory,
+            IHttpContextAccessor httpContextAccessor,
             IEntityMapper entityMapper) : base(connectionStringProvider, loggerFactory, "UserWriteOnly")
         {
             _entityMapper = entityMapper;
+            _httpContext = httpContextAccessor.HttpContext!;
+
         }
 
         protected override UserContext GetContext(string connectionString, ILoggerFactory loggerFactory)
@@ -38,9 +44,8 @@ namespace SLK.DataAccess.Providers
                         {
                             permissionsEntity.ParentId = null;
                         }
-                        if (permissionsEntity.CreatedOn == default) permissionsEntity.CreatedOn = DateTime.Now;
-                        if (permissionsEntity.UpdatedOn == default) permissionsEntity.UpdatedOn = DateTime.Now;
 
+                        await DbUtility.ApplyAuditInfo(permissionsEntity, true, _httpContext);
                         await ctx.Permissions.AddAsync(permissionsEntity, cancellationToken);
                         await ctx.SaveChangesAsync(cancellationToken);
 
@@ -73,15 +78,15 @@ namespace SLK.DataAccess.Providers
                 existingPermissions.Order = permissionsDto.Order;
                 existingPermissions.PermissionType = (SLK.EfCore.Entities.PermissionTypes)permissionsDto.PermissionType;
                 existingPermissions.Status = permissionsDto.Status;
-                existingPermissions.UpdatedOn = DateTime.Now;
 
+                await DbUtility.ApplyAuditInfo(existingPermissions, false, _httpContext);
                 ctx.Permissions.Update(existingPermissions);
                 await ctx.SaveChangesAsync(cancellationToken);
             }, true);
             return permissionsDto;
         }
 
-        public async Task<bool> DeletePermissionsAsync(long permissionId, CancellationToken cancellationToken)
+        public async Task<bool> PermissionStatusChangeAsync(long permissionId, int status, CancellationToken cancellationToken)
         {
             bool result = false;
             await UseWriterContextAsync(async (ctx) =>
@@ -89,7 +94,10 @@ namespace SLK.DataAccess.Providers
                 var permissionEntity = await ctx.Permissions.FirstOrDefaultAsync(p => p.Id == permissionId, cancellationToken);
                 if (permissionEntity != null)
                 {
-                    permissionEntity.Status = 1;
+                    permissionEntity.Status = status;
+
+                    await DbUtility.ApplyAuditInfo(permissionEntity, false, _httpContext);
+
                     ctx.Permissions.Update(permissionEntity);
                     await ctx.SaveChangesAsync(cancellationToken);
                     result = true;
@@ -124,8 +132,8 @@ namespace SLK.DataAccess.Providers
                         entity.Id = 0;
                         entity.UserId = permissionAssignDto.UserId;
                         entity.RoleId = resolvedRoleId;
-                        if (entity.CreatedOn == default) entity.CreatedOn = DateTime.Now;
-                        if (entity.UpdatedOn == default) entity.UpdatedOn = DateTime.Now;
+                        await DbUtility.ApplyAuditInfo(entity, true, _httpContext);
+
                     }
                     await ctx.RolePermissions.AddRangeAsync(newEntities, cancellationToken);
                 }
@@ -186,8 +194,8 @@ namespace SLK.DataAccess.Providers
                             entity.Id = 0;
                             entity.RoleId = permissionAssignDto.RoleId;
                             entity.UserId = targetUserId;
-                            if (entity.CreatedOn == default) entity.CreatedOn = DateTime.Now;
-                            if (entity.UpdatedOn == default) entity.UpdatedOn = DateTime.Now;
+
+                            await DbUtility.ApplyAuditInfo(entity, true, _httpContext);
                         }
                         await ctx.RolePermissions.AddRangeAsync(newEntities, cancellationToken);
                     }
