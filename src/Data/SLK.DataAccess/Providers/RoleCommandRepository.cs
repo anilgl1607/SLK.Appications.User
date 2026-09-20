@@ -1,24 +1,28 @@
 using Core.Data;
 using Core.Data.Interfaces;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using SLK.DataAccess.Contracts;
 using SLK.DataAccess.MappingProfiles;
 using SLK.Dto;
 using SLK.EfCore;
+using SLK.EfCore.Entities;
 
 namespace SLK.DataAccess.Providers
 {
     public class RoleCommandRepository : CommonContext<UserContext>, IRoleCommandRepository
     {
         private readonly IEntityMapper _entityMapper;
-
+        private readonly HttpContext _httpContext;
         public RoleCommandRepository(
             IConnectionStringProvider connectionStringProvider,
             ILoggerFactory loggerFactory,
+            IHttpContextAccessor httpContextAccessor,
             IEntityMapper entityMapper) : base(connectionStringProvider, loggerFactory, "UserWriteOnly")
         {
             _entityMapper = entityMapper;
+            _httpContext = httpContextAccessor.HttpContext!;
         }
 
         protected override UserContext GetContext(string connectionString, ILoggerFactory loggerFactory)
@@ -58,6 +62,8 @@ namespace SLK.DataAccess.Providers
                 }
 
                 var roleEntity = _entityMapper.ToEntity(roleDto);
+
+                await DbUtility.ApplyAuditInfo(roleEntity, true, _httpContext);
 
                 await ctx.Roles.AddAsync(roleEntity, cancellationToken);
                 await ctx.SaveChangesAsync(cancellationToken);
@@ -109,8 +115,9 @@ namespace SLK.DataAccess.Providers
                 existingRole.Name = roleDto.Name;
                 existingRole.Description = roleDto.Description;
                 existingRole.Rank = roleDto.Rank;
-                existingRole.UpdatedOn = DateTime.Now;
                 existingRole.Status = roleDto.Status;
+
+                await DbUtility.ApplyAuditInfo(existingRole, false, _httpContext);
 
                 ctx.Roles.Update(existingRole);
                 await ctx.SaveChangesAsync(cancellationToken);
@@ -127,7 +134,8 @@ namespace SLK.DataAccess.Providers
                 if (roleEntity != null)
                 {
                     roleEntity.Status = status.HasValue ? status.Value : (roleEntity.Status == 0 ? 1 : 0);
-                    roleEntity.UpdatedOn = DateTime.Now;
+
+                    await DbUtility.ApplyAuditInfo(roleEntity, false, _httpContext);
 
                     ctx.Roles.Update(roleEntity);
                     await ctx.SaveChangesAsync(cancellationToken);
