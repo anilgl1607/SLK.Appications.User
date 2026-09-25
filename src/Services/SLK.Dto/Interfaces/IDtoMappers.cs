@@ -48,8 +48,16 @@ namespace SLK.Dto.Interfaces
         SystemConfigModel ToModel(SystemConfigDto dto);
         SystemConfigDto ToDto(SystemConfigModel model);
 
-        LoginTokenModel ToModel(LoginTokenDto dto);
-        LoginTokenDto ToDto(LoginTokenModel model);
+        CategoryModel ToModel(CategoryDto dto);
+        CategoryDto ToDto(CategoryModel model);
+
+        CategoryItemModel ToModel(CategoryItemDto dto);
+        CategoryItemDto ToDto(CategoryItemModel model);
+
+        ItemGroupModel ToModel(ItemGroupDto dto);
+        ItemGroupDto ToDto(ItemGroupModel model);
+
+
 
         UserBranchAssignmentOverviewModel ToModel(UserBranchAssignmentOverviewDto dto);
         UserBranchAssignmentOverviewDto ToDto(UserBranchAssignmentOverviewModel model);
@@ -62,5 +70,8 @@ namespace SLK.Dto.Interfaces
 
         SearchBranchUserResultModel ToModel(SearchBranchUserResultDto dto);
         SearchBranchUserResultDto ToDto(SearchBranchUserResultModel model);
+
+        ColumnsModel ToModel(ColumnsDto dto);
+        ColumnsDto ToDto(ColumnsModel model);
     }
 }

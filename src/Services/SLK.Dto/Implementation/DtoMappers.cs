@@ -100,13 +100,31 @@ namespace SLK.Dto.Implementation
         [MapperIgnoreSource(nameof(SystemConfigModel.ErrorCode))]
         public partial SystemConfigDto ToDto(SystemConfigModel model);
 
-        [MapperIgnoreTarget(nameof(LoginTokenModel.ErrorMessage))]
-        [MapperIgnoreTarget(nameof(LoginTokenModel.ErrorCode))]
-        public partial LoginTokenModel ToModel(LoginTokenDto dto);
+        [MapperIgnoreTarget(nameof(CategoryModel.ErrorMessage))]
+        [MapperIgnoreTarget(nameof(CategoryModel.ErrorCode))]
+        public partial CategoryModel ToModel(CategoryDto dto);
 
-        [MapperIgnoreSource(nameof(LoginTokenModel.ErrorMessage))]
-        [MapperIgnoreSource(nameof(LoginTokenModel.ErrorCode))]
-        public partial LoginTokenDto ToDto(LoginTokenModel model);
+        [MapperIgnoreSource(nameof(CategoryModel.ErrorMessage))]
+        [MapperIgnoreSource(nameof(CategoryModel.ErrorCode))]
+        public partial CategoryDto ToDto(CategoryModel model);
+
+        [MapperIgnoreTarget(nameof(CategoryItemModel.ErrorMessage))]
+        [MapperIgnoreTarget(nameof(CategoryItemModel.ErrorCode))]
+        public partial CategoryItemModel ToModel(CategoryItemDto dto);
+
+        [MapperIgnoreSource(nameof(CategoryItemModel.ErrorMessage))]
+        [MapperIgnoreSource(nameof(CategoryItemModel.ErrorCode))]
+        public partial CategoryItemDto ToDto(CategoryItemModel model);
+
+        [MapperIgnoreTarget(nameof(ItemGroupModel.ErrorMessage))]
+        [MapperIgnoreTarget(nameof(ItemGroupModel.ErrorCode))]
+        public partial ItemGroupModel ToModel(ItemGroupDto dto);
+
+        [MapperIgnoreSource(nameof(ItemGroupModel.ErrorMessage))]
+        [MapperIgnoreSource(nameof(ItemGroupModel.ErrorCode))]
+        public partial ItemGroupDto ToDto(ItemGroupModel model);
+
+
 
         public partial UserBranchAssignmentOverviewModel ToModel(UserBranchAssignmentOverviewDto dto);
         public partial UserBranchAssignmentOverviewDto ToDto(UserBranchAssignmentOverviewModel model);
@@ -119,5 +137,13 @@ namespace SLK.Dto.Implementation
 
         public partial SearchBranchUserResultModel ToModel(SearchBranchUserResultDto dto);
         public partial SearchBranchUserResultDto ToDto(SearchBranchUserResultModel model);
+
+        [MapperIgnoreTarget(nameof(ColumnsModel.ErrorMessage))]
+        [MapperIgnoreTarget(nameof(ColumnsModel.ErrorCode))]
+        public partial ColumnsModel ToModel(ColumnsDto dto);
+
+        [MapperIgnoreSource(nameof(ColumnsModel.ErrorMessage))]
+        [MapperIgnoreSource(nameof(ColumnsModel.ErrorCode))]
+        public partial ColumnsDto ToDto(ColumnsModel model);
     }
 }

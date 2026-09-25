@@ -19,6 +19,10 @@ namespace SLK.EfCore
         public DbSet<PermissionsEntity> Permissions { get; set; } = null!;
         public DbSet<SystemConfigEntity> SystemConfigs { get; set; } = null!;
         public DbSet<LoginTokenEntity> LoginTokens { get; set; } = null!;
+        public DbSet<CategoryEntity> Categories { get; set; } = null!;
+        public DbSet<CategoryItemEntity> CategoryItems { get; set; } = null!;
+        public DbSet<ItemGroupEntity> ItemGroups { get; set; } = null!;
+        public DbSet<ColumnConfigEntity> ColumnConfigs { get; set; }
 
         public UserContext(string connectionString, ILoggerFactory factory)
         {
@@ -60,6 +64,10 @@ namespace SLK.EfCore
             modelBuilder.ApplyConfiguration(new RolePermissionsConfig());
             modelBuilder.ApplyConfiguration(new SystemConfigMap());
             modelBuilder.ApplyConfiguration(new LoginTokenConfigMap());
+            modelBuilder.ApplyConfiguration(new CategoryConfigMap());
+            modelBuilder.ApplyConfiguration(new CategoryItemConfigMap());
+            modelBuilder.ApplyConfiguration(new ItemGroupConfigMap());
+            modelBuilder.ApplyConfiguration(new ColumnsConfigMap());
         }
     }
 }

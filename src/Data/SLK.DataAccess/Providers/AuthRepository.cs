@@ -31,7 +31,7 @@ namespace SLK.DataAccess.Providers
             return new UserContext(connectionString, loggerFactory);
         }
 
-        public async Task<UserLoginDto?> GetLoginDataAsync(string loginUserId, CancellationToken cancellationToken)
+        public async Task<UserLoginDto?> GetLoginDataAsync(string loginUserId, CancellationToken cancellationToken, long userId = 0)
         {
             UserLoginDto? loginDto = null;
             await UseWriterContextAsync(async ctx =>
@@ -39,14 +39,14 @@ namespace SLK.DataAccess.Providers
                 loginDto = await (from ul in ctx.UserLogins.AsNoTracking()
                                   join u in ctx.Users.AsNoTracking() on ul.UserId equals u.Id
                                   join r in ctx.Roles.AsNoTracking() on ul.RoleId equals r.Id
-                                  where ul.UserLoginName == loginUserId
+                                  where ul.UserLoginName == loginUserId || (userId > 0 && ul.UserId == userId)
                                   select new UserLoginDto
                                   {
                                       Id = ul.Id,
                                       UserId = ul.UserId,
                                       UserLoginName = ul.UserLoginName,
                                       RoleId = ul.RoleId,
-                                      RoleName= r.Name,
+                                      RoleName = r.Name,
                                       PasswordHash = ul.PasswordHash,
                                       Email = u.Email,
                                       IsLocked = ul.IsLocked,
@@ -147,7 +147,7 @@ namespace SLK.DataAccess.Providers
             return success;
         }
 
-        public async Task<bool> RecordLoginAsync(long userId, string tokenHash, System.Net.IPAddress? ipAddress, CancellationToken cancellationToken)
+        public async Task<bool> RecordLoginAsync(long userId, string tokenHash, string refreshTokenHash, DateTime? refreshTokenExpiry, System.Net.IPAddress? ipAddress, CancellationToken cancellationToken)
         {
             bool success = false;
             await UseWriterContextAsync(async ctx =>
@@ -157,6 +157,8 @@ namespace SLK.DataAccess.Providers
                 {
                     UserId = userId,
                     Token = tokenHash,
+                    RefreshToken = refreshTokenHash,
+                    RefreshTokenExpiry = refreshTokenExpiry,
                     IpAddress = ipAddress,
                     LoginDate = now,
                     LogoutDate = null,
@@ -171,6 +173,35 @@ namespace SLK.DataAccess.Providers
                 success = true;
             }, true);
             return success;
+        }
+
+        public async Task<LoginTokenDto?> GetLoginTokenByRefreshHashAsync(string refreshTokenHash, CancellationToken cancellationToken)
+        {
+            LoginTokenDto? result = null;
+            await UseReaderContextAsync(async ctx =>
+            {
+                var entity = await ctx.LoginTokens
+                    .AsNoTracking()
+                    .Where(lt => lt.RefreshToken == refreshTokenHash && lt.LogoutDate == null)
+                    .OrderByDescending(lt => lt.LoginDate)
+                    .FirstOrDefaultAsync(cancellationToken);
+
+                if (entity != null)
+                {
+                    result = new LoginTokenDto
+                    {
+                        Id = entity.Id,
+                        UserId = entity.UserId,
+                        Token = entity.Token,
+                        RefreshToken = entity.RefreshToken,
+                        RefreshTokenExpiry = entity.RefreshTokenExpiry,
+                        IpAddress = entity.IpAddress?.ToString(),
+                        LoginDate = entity.LoginDate,
+                        LogoutDate = entity.LogoutDate
+                    };
+                }
+            });
+            return result;
         }
 
         public async Task<bool> RecordLogoutAsync(string tokenHash, CancellationToken cancellationToken)

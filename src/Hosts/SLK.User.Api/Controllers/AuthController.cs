@@ -24,7 +24,7 @@ namespace SLK.User.Api.Controllers
             _logger = logger;
         }
 
-        [HttpPost("user/verify")]
+        [HttpPost("login")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -74,15 +74,32 @@ namespace SLK.User.Api.Controllers
 
                 var token = _authService.GenerateJwtToken(loginModel, menuIds);
 
-                var clientIp = GetClientIpAddress();
-                await _authOperations.RecordLoginAsync(loginData.UserId, token, clientIp, cancellationToken);
+                // Generate opaque refresh token
+                var refreshTokenBytes = new byte[64];
+                System.Security.Cryptography.RandomNumberGenerator.Fill(refreshTokenBytes);
+                var refreshToken = Convert.ToBase64String(refreshTokenBytes);
+                var refreshTokenExpiry = DateTime.UtcNow.AddDays(7);
 
-                return StatusCode(StatusCodes.Status200OK, new
+                var clientIp = GetClientIpAddress();
+                await _authOperations.RecordLoginAsync(loginData.UserId, token, refreshToken, refreshTokenExpiry, clientIp, cancellationToken);
+
+                // Set HttpOnly cookie for web clients
+                var cookieOptions = new CookieOptions
+                {
+                    HttpOnly = true,
+                    Secure = true,
+                    SameSite = SameSiteMode.Lax,
+                    Expires = refreshTokenExpiry
+                };
+                Response.Cookies.Append("refreshToken", refreshToken, cookieOptions);
+
+                return StatusCode(StatusCodes.Status200OK, new TokenResultModel
                 {
                     UserloginToken = token,
+                    RefreshToken = refreshToken,
                     UserLoginName = loginData.UserLoginName,
                     RoleId = loginData.RoleId,
-                    RoleName=loginData.RoleName,
+                    RoleName = loginData.RoleName,
                     Email = loginData.Email,
                     UserId = loginData.UserId
                 });
@@ -140,16 +157,35 @@ namespace SLK.User.Api.Controllers
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         public async Task<IActionResult> RefreshToken([FromBody] RefreshTokenModel model, CancellationToken cancellationToken = default)
         {
-            if (model == null || string.IsNullOrWhiteSpace(model.Token) || string.IsNullOrWhiteSpace(model.RefreshToken))
+            // Attempt to get token from HttpOnly cookie first, fallback to JSON body
+            var requestRefreshToken = Request.Cookies["refreshToken"] ?? model?.RefreshToken;
+
+            if (string.IsNullOrWhiteSpace(requestRefreshToken))
             {
-                return BadRequest("Invalid token request.");
+                return BadRequest("Refresh token is required.");
             }
 
             try
             {
-                var newToken = await _authOperations.RefreshTokenAsync(model.Token, model.RefreshToken, cancellationToken);
-                if (newToken != null) return Ok(new { Token = newToken });
-                return Unauthorized("Invalid refresh token.");
+                var clientIp = GetClientIpAddress();
+                var result = await _authOperations.RefreshTokenAsync(model?.Token, requestRefreshToken, clientIp, cancellationToken);
+
+                if (result != null)
+                {
+                    // Set new HttpOnly cookie for web clients
+                    var cookieOptions = new CookieOptions
+                    {
+                        HttpOnly = true,
+                        Secure = true,
+                        SameSite = SameSiteMode.Lax,
+                        Expires = DateTime.UtcNow.AddDays(7)
+                    };
+                    Response.Cookies.Append("refreshToken", result.RefreshToken!, cookieOptions);
+
+                    return Ok(result);
+                }
+
+                return Unauthorized("Invalid or expired refresh token.");
             }
             catch (Exception ex)
             {
@@ -229,6 +265,10 @@ namespace SLK.User.Api.Controllers
             try
             {
                 var success = await _authOperations.RecordLogoutAsync(token, cancellationToken);
+
+                // Clear the HttpOnly refresh token cookie
+                Response.Cookies.Delete("refreshToken");
+
                 if (success)
                 {
                     return StatusCode(StatusCodes.Status200OK, "User successfully logged out.");

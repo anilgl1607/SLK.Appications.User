@@ -89,6 +89,12 @@ public class Program
         services.AddScoped<ISystemConfigQueryRepository, SystemConfigQueryRepository>();
         services.AddScoped<ISystemConfigReadOperations, SystemConfigReadOperations>();
 
+        services.AddScoped<ICommonQueryRepository, CommonQueryRepository>();
+        services.AddScoped<ICommonReadOperations, CommonReadOperations>();
+
+        services.AddScoped<ICommonCommandRepository, CommonCommandRepository>();
+        services.AddScoped<ICommonWriteOperations, CommonWriteOperations>();
+
         services.AddSingleton<IEntityMapper, EntityMapper>();
         services.AddSingleton<IDtoMappers, DtoMappers>();
 
