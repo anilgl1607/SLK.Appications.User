@@ -18,6 +18,17 @@ namespace SLK.Models
         public string? RefreshToken { get; set; }
     }
 
+    public class TokenResultModel
+    {
+        public string? UserloginToken { get; set; }
+        public string? RefreshToken { get; set; }
+        public string? UserLoginName { get; set; }
+        public long RoleId { get; set; }
+        public string? RoleName { get; set; }
+        public string? Email { get; set; }
+        public long UserId { get; set; }
+    }
+
     public class ForgotPasswordModel
     {
         public string? LoginUserName { get; set; }

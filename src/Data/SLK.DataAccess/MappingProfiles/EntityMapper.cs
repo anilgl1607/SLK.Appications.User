@@ -157,6 +157,56 @@ namespace SLK.DataAccess.MappingProfiles
         [MapperIgnoreSource(nameof(LoginTokenEntity.UpdatedOn))]
         public partial LoginTokenDto ToDto(LoginTokenEntity entity);
 
+        [MapperIgnoreTarget(nameof(CategoryEntity.CreatedBy))]
+        [MapperIgnoreTarget(nameof(CategoryEntity.CreatedOn))]
+        [MapperIgnoreTarget(nameof(CategoryEntity.UpdatedBy))]
+        [MapperIgnoreTarget(nameof(CategoryEntity.UpdatedOn))]
+        public partial CategoryEntity ToEntity(CategoryDto dto);
+
+        [MapperIgnoreSource(nameof(CategoryEntity.CreatedBy))]
+        [MapperIgnoreSource(nameof(CategoryEntity.CreatedOn))]
+        [MapperIgnoreSource(nameof(CategoryEntity.UpdatedBy))]
+        [MapperIgnoreSource(nameof(CategoryEntity.UpdatedOn))]
+        public partial CategoryDto ToDto(CategoryEntity entity);
+
+        [MapperIgnoreTarget(nameof(CategoryItemEntity.CreatedBy))]
+        [MapperIgnoreTarget(nameof(CategoryItemEntity.CreatedOn))]
+        [MapperIgnoreTarget(nameof(CategoryItemEntity.UpdatedBy))]
+        [MapperIgnoreTarget(nameof(CategoryItemEntity.UpdatedOn))]
+        public partial CategoryItemEntity ToEntity(CategoryItemDto dto);
+
+        [MapperIgnoreSource(nameof(CategoryItemEntity.CreatedBy))]
+        [MapperIgnoreSource(nameof(CategoryItemEntity.CreatedOn))]
+        [MapperIgnoreSource(nameof(CategoryItemEntity.UpdatedBy))]
+        [MapperIgnoreSource(nameof(CategoryItemEntity.UpdatedOn))]
+        public partial CategoryItemDto ToDto(CategoryItemEntity entity);
+
+        [MapperIgnoreTarget(nameof(ItemGroupEntity.CreatedBy))]
+        [MapperIgnoreTarget(nameof(ItemGroupEntity.CreatedOn))]
+        [MapperIgnoreTarget(nameof(ItemGroupEntity.UpdatedBy))]
+        [MapperIgnoreTarget(nameof(ItemGroupEntity.UpdatedOn))]
+        public partial ItemGroupEntity ToEntity(ItemGroupDto dto);
+
+        [MapperIgnoreSource(nameof(ItemGroupEntity.CreatedBy))]
+        [MapperIgnoreSource(nameof(ItemGroupEntity.CreatedOn))]
+        [MapperIgnoreSource(nameof(ItemGroupEntity.UpdatedBy))]
+        [MapperIgnoreSource(nameof(ItemGroupEntity.UpdatedOn))]
+        public partial ItemGroupDto ToDto(ItemGroupEntity entity);
+
+        [MapperIgnoreTarget(nameof(ColumnConfigEntity.CreatedBy))]
+        [MapperIgnoreTarget(nameof(ColumnConfigEntity.CreatedOn))]
+        [MapperIgnoreTarget(nameof(ColumnConfigEntity.UpdatedBy))]
+        [MapperIgnoreTarget(nameof(ColumnConfigEntity.UpdatedOn))]
+        [MapProperty(nameof(ColumnsDto.ColumnJson), nameof(ColumnConfigEntity.ColumnsJson))]
+        public partial ColumnConfigEntity ToEntity(ColumnsDto dto);
+
+        [MapperIgnoreSource(nameof(ColumnConfigEntity.CreatedBy))]
+        [MapperIgnoreSource(nameof(ColumnConfigEntity.CreatedOn))]
+        [MapperIgnoreSource(nameof(ColumnConfigEntity.UpdatedBy))]
+        [MapperIgnoreSource(nameof(ColumnConfigEntity.UpdatedOn))]
+        [MapProperty(nameof(ColumnConfigEntity.ColumnsJson), nameof(ColumnsDto.ColumnJson))]
+        public partial ColumnsDto ToDto(ColumnConfigEntity entity);
+
         private static string? MapIpToString(System.Net.IPAddress? ip) => ip?.ToString();
         private static System.Net.IPAddress? MapStringToIp(string? ip) => System.Net.IPAddress.TryParse(ip, out var parsed) ? parsed : null;
     }

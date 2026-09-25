@@ -34,5 +34,17 @@ namespace SLK.DataAccess.MappingProfiles
 
         LoginTokenEntity ToEntity(LoginTokenDto dto);
         LoginTokenDto ToDto(LoginTokenEntity entity);
+
+        CategoryEntity ToEntity(CategoryDto dto);
+        CategoryDto ToDto(CategoryEntity entity);
+
+        CategoryItemEntity ToEntity(CategoryItemDto dto);
+        CategoryItemDto ToDto(CategoryItemEntity entity);
+
+        ItemGroupEntity ToEntity(ItemGroupDto dto);
+        ItemGroupDto ToDto(ItemGroupEntity entity);
+
+        ColumnConfigEntity ToEntity(ColumnsDto dto);
+        ColumnsDto ToDto(ColumnConfigEntity entity);
     }
 }
